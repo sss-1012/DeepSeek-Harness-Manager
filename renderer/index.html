@@ -15,6 +15,15 @@
   </div>
 </header>
 
+<!-- 上次运行留下的异常记录。只提示,不发送:是否生成、是否提交由用户决定 -->
+<div id="crash-banner" class="crash-banner" hidden>
+  <span id="crash-banner-text"></span>
+  <span class="crash-banner-actions">
+    <button id="btn-crash-report" class="btn sm primary" data-i18n="生成问题报告">生成问题报告</button>
+    <button id="btn-crash-later" class="btn sm ghost" data-i18n="稍后">稍后</button>
+  </span>
+</div>
+
 <div id="layout">
   <nav id="side-nav">
     <button class="nav-item active" data-view="overview" data-i18n="📊 概览">📊 概览</button>
@@ -149,6 +158,21 @@
       </div>
       <div id="diagnose-results"></div>
       <div id="diagnose-report" class="muted"></div>
+
+      <div id="diagnose-preview-wrap" class="panel" hidden>
+        <h3 data-i18n="问题报告(已脱敏)">问题报告(已脱敏)</h3>
+        <div class="note" data-i18n="报告在本机生成,写盘前已自动脱敏(用户名、令牌、邮箱)。管理器不会自行上传;复制、粘贴或关闭都由你决定。">
+          报告在本机生成,写盘前已自动脱敏(用户名、令牌、邮箱)。管理器不会自行上传;复制、粘贴或关闭都由你决定。
+        </div>
+        <div id="diagnose-findings" class="warn-box" hidden></div>
+        <pre id="diagnose-preview" class="report-preview"></pre>
+        <div class="row" style="margin-top:8px">
+          <button id="btn-copy-report" class="btn" data-i18n="复制报告">复制报告</button>
+          <button id="btn-open-issues" class="btn primary" data-i18n="打开问题反馈页">打开问题反馈页</button>
+          <button id="btn-clear-crashes" class="btn ghost danger-ghost" data-i18n="清除异常记录" hidden>清除异常记录</button>
+          <span id="diagnose-crash-count" class="muted"></span>
+        </div>
+      </div>
     </section>
 
     <section id="view-balance" class="view">

@@ -23,7 +23,7 @@ const api = {
   pluginDetail: (pkg) => ipcRenderer.invoke('plugins:detail', pkg),
   // ---- 历史 / 诊断 / 更新 ----
   listHistory: (profile) => ipcRenderer.invoke('history:list', profile),
-  runDiagnostics: () => ipcRenderer.invoke('diagnose:run'),
+  runDiagnostics: (opts) => ipcRenderer.invoke('diagnose:run', opts),
   checkUpdate: (opts) => ipcRenderer.invoke('update:check', opts),
   listVersions: () => ipcRenderer.invoke('update:versions'),
   // ---- 管理器自更新 ----
@@ -75,6 +75,9 @@ const api = {
   envUninstallNode: () => ipcRenderer.invoke('env:uninstallNode'),
   // ---- 日志 / 系统 ----
   logTail: () => ipcRenderer.invoke('logs:tail'),
+  // 异常记录(只在本机;是否生成、是否发送由用户决定)
+  crashList: () => ipcRenderer.invoke('crash:list'),
+  crashClear: () => ipcRenderer.invoke('crash:clear'),
   openPath: (p) => ipcRenderer.invoke('open:path', p),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),
   resetWindow: () => ipcRenderer.invoke('window:reset'),
@@ -85,6 +88,7 @@ const api = {
   onRefresh: (cb) => { ipcRenderer.on('app:refresh', () => cb()) },
   onStatus: (cb) => { ipcRenderer.on('status:changed', (_e, d) => cb(d)) },
   onLog: (cb) => { ipcRenderer.on('log:line', (_e, d) => cb(d)) },
+  onCrash: (cb) => { ipcRenderer.on('crash:recorded', (_e, d) => cb(d)) },
   onUpdateProgress: (cb) => { ipcRenderer.on('update:progress', (_e, d) => cb(d)) },
   onProfileFailed: (cb) => { ipcRenderer.on('profile:failed', (_e, d) => cb(d)) },
 }

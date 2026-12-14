@@ -3,6 +3,7 @@ const { t } = require('../i18n')
 // 插件服务:列表 / 启停(overrides)/ 卸载 / 安装
 const fs = require('node:fs')
 const path = require('node:path')
+const { createRequire } = require('node:module')
 const { execDsh } = require('../dsh')
 const { profileInfo } = require('../profiles')
 const { disabledIds, setEnabled: setEnabledRaw } = require('../overrides')
@@ -11,23 +12,60 @@ const resolver = require('./resolver')
 const npmSource = require('./sources/npm')
 const { profilesDir } = require('../paths')
 
-// pnpm workspace 会把依赖提升到 profiles 根 node_modules,查找时两个位置都要看
-function resolvePkgDir(profileDirPath, name) {
-  const local = path.join(profileDirPath, 'node_modules', name)
-  if (fs.existsSync(path.join(local, 'package.json'))) return local
-  const shared = path.join(profilesDir, 'node_modules', name)
-  if (fs.existsSync(path.join(shared, 'package.json'))) return shared
+// 解析包目录:按 Node 自己的 node_modules 查找顺序(可跨过提升/符号链接),且不要求包导出 ./package.json。
+function packageDirFromAnchor(anchor, name) {
+  try {
+    const searchPaths = createRequire(anchor).resolve.paths(name) || []
+    for (const searchPath of searchPaths) {
+      const dir = path.join(searchPath, name)
+      if (fs.existsSync(path.join(dir, 'package.json'))) return dir
+    }
+  } catch { /* dsh 未安装或包名非法:当作找不到 */ }
+  return null
+}
+
+// 官方内置 bundle 住在全局 dsh 安装树的 node_modules 里(由安装清单 dependencies 声明),
+// 不在 profile/node_modules 中;只查 profile 两个目录会把它们全判成「未安装」。
+function dshInstallation() {
+  try {
+    const pkgDir = require('../compat').dshPkgDir()
+    if (!pkgDir) return null
+    const manifestPath = path.join(pkgDir, 'package.json')
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+    return { manifestPath, dependencies: manifest.dependencies || {} }
+  } catch { return null }
+}
+
+function resolveInstalledPackage(profileDirPath, name) {
+  // 与上游 resolveBundleDir 一致:安装树优先,内置 bundle 始终来自当前 dsh 安装。
+  const install = dshInstallation()
+  if (install && Object.prototype.hasOwnProperty.call(install.dependencies, name)) {
+    const dir = packageDirFromAnchor(install.manifestPath, name)
+    if (dir) return { dir, source: 'builtin' }
+  }
+  // 第三方/按需安装包:从 profile 的 package.json 解析(覆盖 profile 内与 profiles 共享目录的提升)。
+  const fromProfile = packageDirFromAnchor(path.join(profileDirPath, 'package.json'), name)
+  if (fromProfile) return { dir: fromProfile, source: 'profile' }
+  // 兜底:profile 的 package.json 缺失/异常时仍按旧方式查两个显式目录。
+  for (const dir of [path.join(profileDirPath, 'node_modules', name), path.join(profilesDir, 'node_modules', name)]) {
+    if (fs.existsSync(path.join(dir, 'package.json'))) return { dir, source: 'profile' }
+  }
   return null
 }
 
 function pkgMeta(profileDirPath, name) {
-  const dir = resolvePkgDir(profileDirPath, name)
-  if (!dir) return { version: '?', description: '', hasDshBundle: false }
+  const resolved = resolveInstalledPackage(profileDirPath, name)
+  if (!resolved) return { version: '?', description: '', hasDshBundle: false, installSource: 'missing' }
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
-    return { version: j.version || '?', description: j.description || '', hasDshBundle: Boolean(j.dsh?.bundle) }
+    const j = JSON.parse(fs.readFileSync(path.join(resolved.dir, 'package.json'), 'utf8'))
+    return {
+      version: j.version || '?',
+      description: j.description || '',
+      hasDshBundle: Boolean(j.dsh?.bundle),
+      installSource: resolved.source,
+    }
   } catch {
-    return { version: '?', description: '', hasDshBundle: false }
+    return { version: '?', description: '', hasDshBundle: false, installSource: 'missing' }
   }
 }
 
@@ -45,6 +83,7 @@ function listPlugins(profile) {
       enabled: !disabled.includes(b),
       kind: 'bundle',
       installState: meta.version === '?' ? 'missing' : 'installed',
+      installSource: meta.installSource,
       hasDshBundle: meta.hasDshBundle,
     }
   })
@@ -60,6 +99,7 @@ function listPlugins(profile) {
         enabled: false,
         kind: 'dependency',
         installState: 'installed',
+        installSource: meta.installSource,
         hasDshBundle: meta.hasDshBundle,
       }
     })
@@ -83,7 +123,11 @@ function setEnabled(profile, id, enabled) {
 
 async function uninstall(profile, pkg) {
   assertWritable(profile)
-  return execDsh(['plugin', '--profile', profile, 'remove', pkg], { cwd: profileInfo(profile).dir, timeout: 180000 })
+  const info = profileInfo(profile)
+  if (pkgMeta(info.dir, pkg).installSource === 'builtin') {
+    return { ok: false, code: -1, stdout: '', stderr: '', error: t("{0} 是随 DSH 安装提供的官方内置插件,不能单独卸载;请在列表中启用或禁用。", pkg) }
+  }
+  return execDsh(['plugin', '--profile', profile, 'remove', pkg], { cwd: info.dir, timeout: 180000 })
 }
 
 async function installSpec(profile, spec) {
@@ -94,7 +138,11 @@ async function installSpec(profile, spec) {
 // 更新插件到最新版本(pnpm update --latest)
 async function update(profile, pkg) {
   assertWritable(profile)
-  return execDsh(['plugin', '--profile', profile, 'update', pkg, '--latest'], { cwd: profileInfo(profile).dir, timeout: 300000 })
+  const info = profileInfo(profile)
+  if (pkgMeta(info.dir, pkg).installSource === 'builtin') {
+    return { ok: false, code: -1, stdout: '', stderr: '', error: t("{0} 是随 DSH 安装提供的官方内置插件,请随 DSH 一起更新,不能单独更新。", pkg) }
+  }
+  return execDsh(['plugin', '--profile', profile, 'update', pkg, '--latest'], { cwd: info.dir, timeout: 300000 })
 }
 
 // 解析插件详情页(优先 GitHub 仓库地址)

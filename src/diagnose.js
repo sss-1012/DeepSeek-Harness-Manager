@@ -11,10 +11,20 @@ const { managerDirs, dshHome, profilesDir } = require('./paths')
 const { hasApiKey, encryptionStatus } = require('./store')
 const { execToolSync } = require('./tool')
 const { createRequire } = require('node:module')
+const { redact, scan } = require('./redact')
+const crash = require('./crash')
+const log = require('./log')
 
 const statusMark = { ok: '✓', warn: '⚠', error: '✗' }
 
-async function runDiagnostics() {
+/**
+ * 跑一遍环境诊断并生成报告。
+ *
+ * @param {object} [opts]
+ * @param {boolean} [opts.includeCrash] 是否附上崩溃上下文与日志尾部(「问题报告」模式)。
+ *   平诊不加:平时只是想看看环境,不需要把最近 200 行日志一起端出来。
+ */
+async function runDiagnostics(opts = {}) {
   const checks = []
   const add = (id, label, status, detail) => checks.push({ id, label, status, detail })
 
@@ -114,25 +124,85 @@ async function runDiagnostics() {
     add('security-audit', t("密钥安全审计"), 'warn', `${t("审计失败")}: ${e.message}`)
   }
 
-  const reportPath = writeReport(checks)
-  return { checks, reportPath, dshHome }
+  const section = buildCrashSection(Boolean(opts && opts.includeCrash))
+  const { file, text } = writeReport(checks, [section])
+  return {
+    checks,
+    reportPath: file,
+    // 报告里都是脱敏后的路径,返回给界面时保持一致
+    dshHome: redact(dshHome),
+    preview: text,
+    // 脱敏后仍像敏感信息的残留,交给界面提示「发送前看一眼」
+    findings: scan(text),
+    crashCount: crash.count(),
+  }
 }
 
-function writeReport(checks) {
-  try { fs.mkdirSync(managerDirs.reports, { recursive: true }) } catch { /* ignore */ }
-  const file = path.join(managerDirs.reports, `diagnostic-report-${Date.now()}.md`)
+/**
+ * 拼「崩溃上下文」一节。只有「问题报告」模式(includeCrash)才加。
+ * 平诊只回答「环境哪里有问题」,不该顺手把崩溃栈和最近 200 行日志一起端出来。
+ */
+function buildCrashSection(enabled) {
+  if (!enabled) return ''
+  const items = crash.list()
+  const blocks = []
+  if (items.length) {
+    blocks.push(['', t("## 崩溃上下文"), '',
+      `${t("本机记录了")} ${items.length} ${t("次异常。这些记录只保存在本机,管理器不会自动发送。")}`, ''].join('\n'))
+    items.forEach((e, i) => {
+      const body = [`${e.name}: ${e.message}`]
+      if (e.stack) body.push(e.stack)
+      if (e.extra) {
+        try { body.push(`context: ${JSON.stringify(e.extra)}`) } catch { /* ignore */ }
+      }
+      blocks.push([
+        `### ${i + 1}. ${e.scope} · ${e.time}`,
+        '',
+        '```',
+        ...body,
+        '```',
+        '',
+      ].join('\n'))
+    })
+  }
+  // 日志尾部是排查「失控前的最后一步」最有效的证据,也是最容易夹带路径/密钥的地方,
+  // 所以逐行 redact 之后再进报告。
+  const tail = log.tail(200).map((l) => redact(l))
+  if (tail.length) {
+    blocks.push(['', t("## 日志尾部(最近 200 行)"), '', '```', ...tail, '```', ''].join('\n'))
+  }
+  return blocks.join('\n')
+}
+
+/**
+ * 写报告。落盘的就是脱敏后的版本 —— 用户拿到手就能直接贴,不必先自己审一遍。
+ * @returns {{file: string, text: string}}
+ */
+function writeReport(checks, extraSections) {
   const lines = [
     t("# DeepSeek Harness 诊断报告"), '',
     `${t("生成时间")}: ${new Date().toLocaleString()}`,
-    `DSH_HOME: ${dshHome}`, '',
+    `DSH_HOME: ${redact(dshHome)}`, '',
     t("## 检查结果"), '',
   ]
   for (const c of checks) {
-    lines.push(`- [${statusMark[c.status] || '?'}] **${c.label}**: ${c.detail || ''}`)
+    lines.push(`- [${statusMark[c.status] || '?'}] **${redact(c.label)}**: ${redact(c.detail || '')}`)
   }
+  for (const s of extraSections || []) if (s) lines.push(s)
   lines.push('', '---', t("报告由 deepseek-harness-manager 诊断中心生成"))
-  try { fs.writeFileSync(file, lines.join('\n')) } catch { /* ignore */ }
-  return file
+  lines.push(t("本报告已在写盘前自动脱敏(用户名、令牌、邮箱)。是否发送完全由你决定。"))
+  const text = lines.join('\n')
+
+  let file = ''
+  try {
+    fs.mkdirSync(managerDirs.reports, { recursive: true })
+    file = path.join(managerDirs.reports, `diagnostic-report-${Date.now()}.md`)
+    fs.writeFileSync(file, text)
+  } catch {
+    // 写不了盘也要把内容交给界面,否则用户连复制都做不到
+    file = ''
+  }
+  return { file, text }
 }
 
 module.exports = { runDiagnostics }

@@ -16,7 +16,7 @@ Launch, manage plugins, diagnose problems, update, and roll back your DSH enviro
 ![DeepSeek Harness Manager — dashboard](docs/screenshots/overview.png)
 
 > [!IMPORTANT]
-> **Upstream moves fast.** This manager targets the current `@deepseek-ai/dsh` CLI (0.2.x).
+> **Upstream moves fast.** This manager targets the current `@deepseek-ai/dsh` CLI (0.2.x, and 0.3.x since 0.4.8 — verified against 0.3.0-rc.1).
 > DSH is a fast-moving preview: profiles, plugin bundles and where plugins are resolved from can
 > change between releases. The manager detects what it can, backs up before every update and
 > offers a one-click plugin-compatibility repair — but it cannot anticipate every upstream change.

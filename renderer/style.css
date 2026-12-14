@@ -219,6 +219,7 @@ tr:hover td { background: var(--hover); }
   background: var(--bg3); border: 1px solid var(--border); color: var(--muted); margin-left: 6px;
 }
 .tag.bundle { color: var(--accent); border-color: rgba(37,99,235,.35); }
+.tag.builtin { color: var(--green); border-color: rgba(22,163,74,.4); }
 .tag.missing { color: var(--red); border-color: rgba(220,38,38,.4); }
 .plugin-link { color: var(--accent); text-decoration: none; }
 .plugin-link:hover { text-decoration: underline; }
@@ -387,3 +388,38 @@ button:focus-visible, input:focus-visible, select:focus-visible, .nav-item:focus
 .progress-line #update-progress { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .progress-line #btn-cancel-install { flex: 0 0 auto; }
 .progress-line #btn-cancel-install[hidden] { display: none; }
+/* ---- 异常提示条 / 问题报告预览 ---- */
+.crash-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* body 是 flex 列,#layout 用 flex:1 吃掉剩余高度 —— 这里钉住高度,
+     横幅才不会在窗口变矮时被压成一条线;要缩的是 #layout。 */
+  flex: 0 0 auto;
+  margin: 8px 12px 0;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--red) 35%, transparent);
+  background: color-mix(in srgb, var(--red) 8%, transparent);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+.crash-banner[hidden] { display: none; }
+.crash-banner-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
+
+#diagnose-preview-wrap[hidden] { display: none; }
+.report-preview {
+  max-height: 320px;
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--log-bg);
+  color: var(--log-text);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

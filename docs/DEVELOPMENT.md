@@ -32,6 +32,7 @@ $env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
 node scripts/smoke.js      # module-level smoke test (store, overrides, profiles, plugins, dsh, sources, resolver, update, history, diagnostics)
 node scripts/e2e.js        # end-to-end flow in an isolated DSH_HOME
 node scripts/e2e2.js       # uninstall + update-backup flows in an isolated environment
+node scripts/plugins-builtin-test.js  # built-in plugin detection (isolated DSH_HOME; real dsh not touched)
 node scripts/check-docs.js # verify every link and image path in the README/docs (--offline skips external probing)
 node plugin/test/host.test.js    # DSH entry plugin: routes, injection, branches (mock host, fast)
 node plugin/test/boot-check.mjs  # DSH entry plugin: real dsh boot on port 3099 in an isolated DSH_HOME
@@ -220,6 +221,7 @@ DeepSeek-Harness-Manager/
 - **DSH is always launched with the real `node.exe`.** Electron's bundled Node (`ELECTRON_RUN_AS_NODE`) makes DSH take an HMR path that requires `--expose-internals` and aborts the profile boot — measured, not theoretical.
 - **Windows `.cmd` shims are parsed**, not executed through a shell: `tool.js` extracts the real JS entry point (`npm-cli.js`, `pnpm.cjs`, or a variable-based `SET "VAR=path"` form) and runs it with Node, which avoids shell quoting bugs and injection.
 - **Plugin resolution compatibility**: newer DSH versions resolve bundle plugins from the global install location. `compat.js` resolves from the loader's own path (it walks up from the dsh bin until it finds the `@deepseek-ai/dsh` package — computing that path one level too high was why the old check always reported "OK"), classifies each bundle (`ok` / `profile-only` / `link-dangling` / `missing` / `load-failed` / `loader-missing`), runs an isolated **load probe** in a child Node process, and repairs by creating directory junctions in the global `node_modules` (no copies, no downloads, reversible) with **immediate re-verification**.
+- **Plugin list origin follows real resolution, not a `node_modules` guess.** `src/plugins/index.js` resolves each listed bundle from the global `@deepseek-ai/dsh` installation first (a name declared in the installation manifest's `dependencies` and present in its tree becomes `installSource: 'builtin'`, with version and description read from the shipped package), then from the profile's `package.json` lookup chain (`'profile'`). Only names that cannot be resolved anywhere are `missing`. Built-in bundles stay toggleable through the manager's overrides, but the list offers no per-plugin Update or Uninstall button for them and the backend `uninstall`/`update` calls refuse them: they ship and update with DSH itself.
 - **The official desktop app owns `profiles/desktop`**: `desktop.js` detects it (registry), `profiles.js` marks that profile `external`/`readOnly`, and every write path (start/stop, plugin enable/disable/update/uninstall, `compat.fixBundles`, backup/restore) refuses it. Upstream states the CLI must not start or modify that profile.
 - **Updates and rollbacks run a process pre-flight** (`proc.js` + `runningWorkloads()`): while any managed profile, CLI dsh process or the desktop app is running, the operation is refused, because npm replacing locked files is exactly what produced the historical `EBUSY` + half-updated global install.
 - **Data directory**: `~/.dsh-manager/` holds config, backups, history, logs and reports. Deleting it resets the manager.
@@ -240,7 +242,10 @@ keyword). It injects a launcher pill into the DSH web UI and has no build step a
 `boot-check.mjs` creates a throwaway profile under `.dshm-plugin-check/`, installs the plugin with
 `dsh plugin --profile mgr-test add link:<repo>/plugin`, boots it with `--port 3099 --no-open` under an
 isolated `DSH_HOME`, asserts every route and then cleans up — your real `~/.dsh` and any server on 3080 are
-never touched. Installing it for real:
+never touched. From dsh 0.3 on, the Web server puts **every non-navigation request** behind its browser-trust
+fence, plugin routes included: a bare probe gets `401`, so the script first trades the `?token=` line from the
+boot log for the trust cookie and sends that cookie on every route and `launch` check (harmless on 0.2.x).
+Installing it for real:
 
 ```powershell
 dsh plugin --profile web add link:<repo>/plugin   # restart dsh web afterwards

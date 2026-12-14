@@ -25,6 +25,7 @@ const desktop = require('./src/desktop')
 const icons = require('./src/icons')
 const trayMod = require('./src/tray')
 const i18n = require('./src/i18n')
+const crash = require('./src/crash')
 const { t } = require('./src/i18n')
 
 const APP_VERSION = require('./package.json').version
@@ -63,6 +64,13 @@ app.on('child-process-gone', (_e, details) => {
   log.logWarn(`${t("子进程退出")}: type=${d.type} reason=${d.reason} exitCode=${d.exitCode}${d.serviceName ? ` service=${d.serviceName}` : ''}`)
   if (d.type === 'GPU' && d.reason && d.reason !== 'clean-exit') {
     log.logWarn(t("GPU 进程异常退出 → 若界面空白,可从托盘菜单选「以软件渲染重启」"))
+  }
+  // 非正常退出的子进程留证据(界面空白最常见的成因),用户才能在诊断页一键出报告
+  if (d.reason && d.reason !== 'clean-exit') {
+    crash.record('child-process-gone', {
+      name: `ChildProcessGone(${d.type || 'unknown'})`,
+      message: `reason=${d.reason} exitCode=${d.exitCode}${d.serviceName ? ` service=${d.serviceName}` : ''}`,
+    })
   }
 })
 
@@ -267,6 +275,10 @@ function createWindow() {
   // 渲染进程崩溃/无响应时自愈:否则窗口会永远停在一片空白(看起来就是「卡片全没了」)
   mainWindow.webContents.on('render-process-gone', (_e, details) => {
     log.logWarn(`${t("渲染进程退出")}(${details && details.reason}),${t("正在重新加载界面")}`)
+    crash.record('render-process-gone', {
+      name: 'RendererGone',
+      message: `reason=${(details && details.reason) || 'unknown'} exitCode=${(details && details.exitCode) || 0}`,
+    })
     try { mainWindow.webContents.reload() } catch { /* ignore */ }
     setTimeout(() => scheduleUiChecks(), 1500)
   })
@@ -520,8 +532,8 @@ function registerIpc() {
   // ---- 历史 / 诊断 / 更新 ----
   ipcMain.handle('history:list', (_e, profile) => history.listHistory(profile))
 
-  ipcMain.handle('diagnose:run', async () => {
-    const r = await diagnose.runDiagnostics()
+  ipcMain.handle('diagnose:run', async (_e, opts = {}) => {
+    const r = await diagnose.runDiagnostics({ includeCrash: Boolean(opts && opts.includeCrash) })
     log.logInfo(`${t("诊断完成")}: ${r.checks.filter((c) => c.status === 'error').length} ${t("错误")}, ${r.checks.filter((c) => c.status === 'warn').length} ${t("警告")}`)
     return r
   })
@@ -743,6 +755,9 @@ function registerIpc() {
 
   // ---- 日志 / 系统 ----
   ipcMain.handle('logs:tail', () => log.tail(800))
+  // 异常记录:界面启动时读一次决定要不要提示;用户也可以主动清空
+  ipcMain.handle('crash:list', () => crash.list())
+  ipcMain.handle('crash:clear', () => { crash.clear(); return { ok: true } })
   ipcMain.handle('open:path', (_e, p) => { try { shell.openPath(p) } catch { /* ignore */ } return { ok: true } })
   ipcMain.handle('open:external', (_e, url) => {
     try { shell.openExternal(url) } catch { /* ignore */ }
@@ -758,6 +773,12 @@ app.whenReady().then(() => {
   log.initLog()
   log.onLogLine((line) => broadcast('log:line', line))
   log.logInfo(`${APP_NAME} v${APP_VERSION} ${t("启动")}, DSH_HOME=${paths.dshHome}`)
+
+  // 异常记录:必须在建窗之前装好,连启动阶段的异常也要留证据。
+  // 只记录、不发送 —— 界面读到记录后由用户决定要不要生成报告。
+  crash.initCrash()
+  crash.install((entry) => { broadcast('crash:recorded', entry) })
+  if (crash.count()) log.logWarn(`${t("检测到上次运行留下的异常记录")}: ${crash.count()}`)
 
   // 自注册:写入 ~/.dsh-manager/install.json,让 DSH 插件(dsh-harness-manager)能找到管理器
   // 仅在打包后写入,避免开发态把 electron.exe 当成管理器程序

@@ -1,6 +1,6 @@
 {
   "name": "deepseek-harness-manager",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "private": true,
   "description": "DeepSeek Harness 管理器 — 启动/停止 harness、插件管理、更新、诊断、余额",
   "main": "main.js",
@@ -16,6 +16,7 @@
     "release": "node scripts/release.js",
     "publish:plugin": "node scripts/publish-plugin.js",
     "verify-artifact": "node scripts/verify-artifact.js",
+    "verify-crash": "node scripts/verify-crash-report.js",
     "i18n:check": "node scripts/i18n-extract.js && node scripts/i18n-check.js",
     "verify-signature": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-signature.ps1",
     "verify-signature:strict": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-signature.ps1 -RequireSigned"

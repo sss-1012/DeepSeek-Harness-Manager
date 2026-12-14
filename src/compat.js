@@ -219,7 +219,7 @@ async function checkBundles(profile, { deep = true, registryProbe = null } = {})
   for (const b of info.bundles || []) items.push(await checkBundle(profile, b, { deep, info, registryProbe }))
   // 分档结论:
   //   error = 真的会启动失败(联接断链 / 包不存在 / 加载失败 / loader 缺失)
-  //   info  = 仅 profile 内 —— dsh 0.2.x 能直接解析(实测:web profile 有 4 个这样的插件且运行正常),
+  //   info  = 仅 profile 内 —— dsh 0.2.x/0.3.x 都能直接解析(实测:web profile 有 4 个这样的插件且运行正常),
   //           所以不算失败;旧版 dsh 可能需要联接,修复按钮仍可手动建。
   const SEVERITY = { ok: 'ok', 'profile-only': 'info', 'link-dangling': 'error', 'retired-bundle': 'error', missing: 'error', 'load-failed': 'error', 'loader-missing': 'error', unknown: 'error' }
   for (const i of items) i.severity = SEVERITY[i.state] || 'error'
@@ -288,7 +288,7 @@ async function fixBundles(profile, { deep = true, onLog, registryProbe = null } 
     // 旧版会为这 11 个健康插件往全局 node_modules 里建联接,而全局 dsh 一更新这些联接就断,
     // 等于亲手制造下一轮故障。
     if (before.state === 'profile-only') {
-      results.push({ pkg: b, status: 'skipped-optional', detail: t("仅在 profile 内,dsh 0.2.x 可直接解析,无需修复") })
+      results.push({ pkg: b, status: 'skipped-optional', detail: t("仅在 profile 内,dsh 0.2.x/0.3.x 可直接解析,无需修复") })
       continue
     }
     // 上游已撤销的官方 bundle:建联接没有意义,删除条目由 removeRetiredBundles 做
@@ -429,7 +429,7 @@ function summarizeCheck(all) {
   const parts = []
   parts.push(failed.length ? `${failed.length} ${t("个")} profile ${t("有问题")}` : t("所有 profile 插件解析正常"))
   const infoCount = all.profiles.reduce((n, p) => n + ((p.infoItems || []).length), 0)
-  if (infoCount) parts.push(`${infoCount} ${t("个插件仅存在于")} profile ${t("内")}(dsh 0.2.x ${t("可直接解析")},${t("无需处理")})`)
+  if (infoCount) parts.push(`${infoCount} ${t("个插件仅存在于")} profile ${t("内")}(dsh 0.2.x/0.3.x ${t("可直接解析")},${t("无需处理")})`)
   if (skipped.length) parts.push(`${t("跳过")} ${skipped.length} ${t("个")}(${t("官方桌面端独占")})`)
   if (!all.global.ok) parts.push(`${t("全局")} dsh ${t("安装异常")}:${all.global.problems.join(';')}`)
   else if ((all.global.warnings || []).length) parts.push(`${t("提示")}:${all.global.warnings.join(';')}`)

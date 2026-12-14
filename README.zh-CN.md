@@ -16,7 +16,7 @@
 ![DeepSeek Harness Manager — 概览页](docs/screenshots/overview.png)
 
 > [!IMPORTANT]
-> **上游变化很快。** 本管理器面向当前 `@deepseek-ai/dsh` CLI(0.2.x)。DSH 迭代频繁:
+> **上游变化很快。** 本管理器面向当前 `@deepseek-ai/dsh` CLI(0.2.x;自 0.4.8 起同时支持 0.3.x —— 已在 0.3.0-rc.1 上实测)。DSH 迭代频繁:
 > profile、插件 bundle、以及「插件从哪里解析」都可能随版本改变。管理器会尽力检测、
 > 每次更新前自动备份、并提供一键插件兼容修复 —— 但无法预见上游的每一处改动。
 > **在确认新版本可用之前,请保留自动备份。**

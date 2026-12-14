@@ -22,7 +22,7 @@
 | `上游已移除该 bundle,需从 profile 删除`(retired) | 新版 DSH 把它合并或撤掉了,registry 上没有当前 dsh 版本的发布 —— 例:`@deepseek-ai/dsh-experimental-agent-team-profile` 在 dsh 0.2.2-rc.5 已并入 `dsh-base` | 先弹确认框,备份 `package.json` 后只删 `dsh.profile.bundles` 里的这一条,并复验。之后重启该 profile 生效 |
 | `找不到包,需先安装该插件`(missing) | 这个版本确实有这个包,但本地安装树里没有 | 不会自动处理 —— 用「强制重装 dsh CLI」修复安装树 |
 
-报告里只标为 **profile-only** 的条目在 dsh 0.2.x 下本来就正常,一键修复会**故意不动它们**。
+报告里只标为 **profile-only** 的条目在 dsh 0.2.x / 0.3.x 下本来就正常,一键修复会**故意不动它们**。
 ## 管理器窗口一闪就关
 
 若管理器启动后 1 秒内消失,且 `~/.dsh-manager/logs/` 里**没有产生新日志文件**,说明它死在创建窗口之前。

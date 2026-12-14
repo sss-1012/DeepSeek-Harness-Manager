@@ -97,13 +97,29 @@ async function cleanup(dir) {
 
 const base = `http://127.0.0.1:${port}`
 
+/* dsh 0.3 起,Web 服务对「非导航请求」一律先过浏览器信任围栏:首页带 ?token= 换到的 cookie
+ * 之前,连插件自己注册的路由都是 401;带上 cookie 才是 200。所以每个探测都得先拿 cookie,
+ * 不能用裸 fetch。(0.2.x 上多带这个 cookie 也无副作用。) */
+let trustCookie = ''
+
+function rememberCookie(res) {
+  const pairs = (res.headers['set-cookie'] || []).map((c) => String(c).split(';')[0]).filter(Boolean)
+  if (pairs.length) trustCookie = pairs.join('; ')
+}
+
+function readToken() {
+  try { return (fs.readFileSync(bootLog, 'utf8').match(/token=([\w-]+)/) || [])[1] || null } catch { return null }
+}
+
 // 首页带 token 访问:用 node:http 而不是 fetch —— fetch 会带上 Sec-Fetch-* 等头,
 // 会被 web app 的浏览器信任围栏判为「非导航请求」并返回 401。
 function httpGetText(url, maxRedirects = 4, cookies = '') {
+  const cookie = cookies || trustCookie
   return new Promise((resolve, reject) => {
-    const req = http.get(url, { headers: cookies ? { Cookie: cookies } : {} }, (res) => {
+    const req = http.get(url, { headers: cookie ? { Cookie: cookie } : {} }, (res) => {
       const setCookie = (res.headers['set-cookie'] || []).map((c) => c.split(';')[0]).join('; ')
-      const nextCookies = setCookie || cookies
+      rememberCookie(res)
+      const nextCookies = setCookie || cookie
       const code = res.statusCode || 0
       if ([301, 302, 303, 307, 308].includes(code) && res.headers.location && maxRedirects > 0) {
         res.resume()
@@ -120,48 +136,73 @@ function httpGetText(url, maxRedirects = 4, cookies = '') {
   })
 }
 
+// 带 cookie 的任意方法请求(插件路由用它;返回体按文本给,调用方自己 JSON.parse)
+function request(url, { method = 'GET', body = null } = {}) {
+  return new Promise((resolve, reject) => {
+    const headers = trustCookie ? { Cookie: trustCookie } : {}
+    if (body != null) {
+      headers['Content-Type'] = 'application/json'
+      headers['Content-Length'] = Buffer.byteLength(body)
+    }
+    const req = http.request(url, { method, headers }, (res) => {
+      rememberCookie(res)
+      let text = ''
+      res.setEncoding('utf8')
+      res.on('data', (c) => { text += c })
+      res.on('end', () => resolve({ status: res.statusCode || 0, body: text, headers: res.headers }))
+    })
+    req.setTimeout(8000, () => req.destroy(new Error('timeout')))
+    req.on('error', reject)
+    if (body != null) req.write(body)
+    req.end()
+  })
+}
+
 let ready = false
+let indexHtmlReady = ''
 for (let i = 0; i < 40 && !ready; i++) {
   await new Promise((r) => setTimeout(r, 750))
+  const token = readToken()
+  if (!token) continue
   try {
-    const r = await fetch(`${base}/dsh-manager/status.json`, { signal: AbortSignal.timeout(2000) })
-    ready = r.ok
+    const r = await httpGetText(`${base}/?token=${token}`)
+    if (r.status === 200 && r.body.includes('__DSH_BOOT__')) { ready = true; indexHtmlReady = r.body }
   } catch { /* 还没起来 */ }
 }
-await check('服务就绪', () => { if (!ready) throw new Error('40 次探测后仍未就绪') })
+await check('服务就绪', () => { if (!ready) throw new Error('40 次探测后仍未就绪(0.3 起探测必须先带 token 换 cookie)') })
 
 try {
   if (ready) {
     console.log('[4/5] 校验路由')
     await check('status.json:已安装分支(读取 install.json)', async () => {
-      const d = await (await fetch(`${base}/dsh-manager/status.json`)).json()
+      const r = await request(`${base}/dsh-manager/status.json`)
+      if (r.status !== 200) throw new Error(`status=${r.status}(带 cookie 仍被拒:信任围栏没换到 cookie?)`)
+      const d = JSON.parse(r.body)
       if (d.installed !== true || d.version !== '0.0.0-check') throw new Error(JSON.stringify(d))
     })
     await check('status.json:给出下载地址', async () => {
-      const d = await (await fetch(`${base}/dsh-manager/status.json`)).json()
+      const d = JSON.parse((await request(`${base}/dsh-manager/status.json`)).body)
       if (!/releases\/latest$/.test(d.downloadUrl || '')) throw new Error(String(d.downloadUrl))
     })
     await check('panel.js:可执行脚本', async () => {
-      const r = await fetch(`${base}/dsh-manager/panel.js`)
-      const body = await r.text()
-      if (!/javascript/.test(r.headers.get('content-type') || '')) throw new Error(String(r.headers.get('content-type')))
-      if (!body.includes('__dshManagerPanel')) throw new Error('脚本内容不含守卫标识')
+      const r = await request(`${base}/dsh-manager/panel.js`)
+      if (r.status !== 200) throw new Error(`status=${r.status}`)
+      if (!/javascript/.test(r.headers['content-type'] || '')) throw new Error(String(r.headers['content-type']))
+      if (!r.body.includes('__dshManagerPanel')) throw new Error('脚本内容不含守卫标识')
     })
     let indexHtml = null
     await check('index:已注入 panel.js 标签', async () => {
-      // token 行在监听就绪后写入,可能晚于 status.json 就绪 → 轮询等待
-      let token = null
-      for (let i = 0; i < 20 && !token; i++) {
-        token = (fs.readFileSync(bootLog, 'utf8').match(/token=([\w-]+)/) || [])[1] || null
-        if (!token) await new Promise((r) => setTimeout(r, 250))
+      // 就绪探测已经用 token 换过一次页了,这里直接复用同一份;token 还没出现时再等一轮
+      let html = indexHtmlReady
+      if (!html) {
+        const token = readToken()
+        if (!token) throw new Error('boot log 中未找到 token')
+        html = (await httpGetText(`${base}/?token=${token}`)).body
       }
-      if (!token) throw new Error('boot log 中未找到 token')
-      const res = await httpGetText(`${base}/?token=${token}`)
-      const html = res.body
       indexHtml = html
       fs.writeFileSync(path.join(root, 'index.html'), html)
       if (!html.includes('<script defer src="/dsh-manager/panel.js"></script>')) {
-        throw new Error(`status=${res.status} bytes=${html.length} hasPanelRef=${html.includes('panel.js')} tail=${JSON.stringify(html.slice(-200))}`)
+        throw new Error(`bytes=${html.length} hasPanelRef=${html.includes('panel.js')} tail=${JSON.stringify(html.slice(-200))}`)
       }
     })
 
@@ -186,13 +227,13 @@ try {
     })
 
     await check('launch:GET 返回 405', async () => {
-      const r = await fetch(`${base}/dsh-manager/launch`)
+      const r = await request(`${base}/dsh-manager/launch`)
       if (r.status !== 405) throw new Error(`status=${r.status}`)
     })
     await check('launch:非可执行文件优雅失败', async () => {
-      const d = await (await fetch(`${base}/dsh-manager/launch`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
-      })).json()
+      const r = await request(`${base}/dsh-manager/launch`, { method: 'POST', body: '{}' })
+      if (r.status !== 200) throw new Error(`status=${r.status}`)
+      const d = JSON.parse(r.body)
       if (d.ok !== false || d.code !== 'LAUNCH_FAILED') throw new Error(JSON.stringify(d))
     })
   }

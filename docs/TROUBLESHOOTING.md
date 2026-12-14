@@ -22,7 +22,7 @@ Symptoms: the compatibility report says a package cannot be found, but there is 
 | `上游已移除该 bundle,需从 profile 删除` (retired) | The new DSH release merged or dropped that bundle, so npm has no build for the running dsh version — e.g. `@deepseek-ai/dsh-experimental-agent-team-profile`, folded into `dsh-base` in dsh 0.2.2-rc.5 | Asks for confirmation, backs up `package.json`, removes just that entry from `dsh.profile.bundles`, and re-verifies. Restart the profile afterwards |
 | `找不到包,需先安装该插件` (missing) | The package does exist at this dsh version, but the local install tree lacks it | Nothing automatic — reinstall the CLI (**Force reinstall dsh CLI**) |
 
-Entries reported as **profile-only** are healthy under dsh 0.2.x; repair deliberately leaves them alone.
+Entries reported as **profile-only** are healthy under dsh 0.2.x and 0.3.x; repair deliberately leaves them alone.
 ## The manager window flashes and closes immediately
 
 If the manager disappears within a second and `~/.dsh-manager/logs/` gets **no new file**, it died before it

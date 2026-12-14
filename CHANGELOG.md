@@ -2,6 +2,53 @@
 
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/);版本号与 GitHub Release 的 tag 一致。
 安装版 / 绿色免安装版构建产物见 [Releases](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases)。
+## [0.4.8] - 2026-12-15
+
+出问题时能把「刚才到底发生了什么」一起带出来 —— **仍然没有任何上传**。
+
+### 新增
+
+- 🩺 **崩溃留证**:主进程未捕获异常、未处理的 Promise 拒绝、渲染进程崩溃、子进程异常退出,现在都会记进
+  `~/.dsh-manager/crashes/recent.json`(滚动保留最近 10 条)。以前这些只进 stdout,窗口无声消失时无从查起。
+- 🩺 **问题报告**:诊断页新增「生成问题报告」,在环境检查之外附上崩溃上下文与最近 200 行日志,并提供
+  预览、复制、「打开问题反馈页」与「清除异常记录」。有异常记录时启动会显示提示条。
+- 🔒 **报告在写盘前脱敏**:用户目录、GitHub / npm / OpenAI 风格令牌、`Bearer` 凭据、JWT、邮箱都替换成
+  占位符;报告还会列出脱敏后仍「像敏感信息」的残留,粘贴前可再核对。
+- 📄 新增 issue 表单(`.github/ISSUE_TEMPLATE/bug_report.yml`),字段与报告内容一一对应,不再让提交者猜该贴什么。
+
+### 变更
+
+- 诊断报告里的 `DSH_HOME` 与检查项路径改为脱敏形式(如 `C:\Users\<user>\…`)。
+- 「开始诊断」在存在异常记录时会一并附上崩溃上下文;平诊不再附带日志尾部。
+- 🧩 **官方内置插件不再误报「未安装」**:插件列表按真实解析链识别随全局 dsh 安装提供的 bundle(如 `@deepseek-ai/dsh-experimental-auto-review`),显示真实版本并标记「内置」;这类插件只保留启停开关,不再显示「更新」「卸载」,后端也拒绝单独更新/卸载。第三方与按需安装的插件保持原有行为。
+
+### 兼容性(dsh 0.3.x)
+
+在全局 CLI `0.3.0-rc.1` 上实测过一轮(隔离 `DSH_HOME` + 独立端口,不碰真实 profile):
+
+- 📄 README / 故障排查文档里的目标版本从 `0.2.x` 改成「0.2.x,0.3.x 起同时支持」;界面里「仅 profile 内 → 无需处理」的结论文案同步为 `0.2.x/0.3.x`
+  (0.3 仍从 profile 的 `node_modules` 解析,这条结论没变,变的只是措辞)。
+- 🧹 内置 DSH 插件的 `dsh.client.inject` 里写着 `@deepseek-ai/dsh-client-runtime` —— 这个包在 0.2.2-rc.5 和 0.3.0-rc.1 里都不存在(客户端半边本来就 `inject: []`,不 require 任何模块),
+  启动清单里却一直带着这个解析不了的依赖项;现在删掉,`dsh.client` 只留 `platform: web`。
+- 🔐 `plugin/test/boot-check.mjs` 改成先拿浏览器信任 cookie 再探测:dsh 0.3 起,Web 服务对「非导航请求」一律先过信任围栏
+  —— 不带 cookie 时连插件自己注册的 `/dsh-manager/*` 也是 **401**,带上才是 200(实测 0.3.0-rc.1)。旧脚本用裸 `fetch` 探测,
+  在 0.3 上会卡在「服务就绪」。改完 `boot-check` 在 0.3.0-rc.1 上 **11/11 通过**(建 profile → 装插件 → 真启动 → 路由/注入/启动图/bundle/launch → 清理)。
+- ✅ 已实测未受影响的部分:`dsh plugin --profile <p> add/remove/update` 的参数位置在 0.3 仍是 `dsh plugin --profile <name> <pnpm-args…>`;`--patch <file>` 仍是文件路径覆盖层(`overlayPaths`);
+  `webServer.register` + `tapIndex` 注入回退在 0.3 里照旧工作(页面里能看到 `/dsh-manager/panel.js`);兼容性检查(`globalNodeModules` / `loaderBase` / 加载探测)与一键修复回归测试全绿。
+- ⚠️ 未做:管理器不校验 `engines.node`(0.3 要求 `^24.22.3 || >=26.13.1`,本机 24.16.0 实测仍能启动 DSH),这属于新增能力,等确认后再动。
+- ⚠️ 待观察:官方桌面端如果升到 0.3,`dsh-app://app` 转发请求时是否带上信任 cookie 还没法验证(当前桌面端 0.2.2-rc.5 没有这道围栏)。
+
+### 测试
+
+- 新增 `npm run verify-crash`(`scripts/verify-crash-report.js`):脱敏规则、崩溃记录落盘与环形上限、
+  报告端到端,全部在隔离的 `DSH_HOME` / `DSH_MANAGER_HOME` 下运行,不碰真实 profile。
+- 新增 `scripts/plugins-builtin-test.js` 并纳入 `npm run release`:隔离 `DSH_HOME` 验证内置 bundle 识别、第三方/共享/真缺失分类以及后端拒绝单独更新/卸载内置包。
+
+### 隐私
+
+- **没有新增任何网络请求。** 管理器依然不上传任何东西;`PRIVACY.md` 的「no telemetry」不变,只是补充说明
+  崩溃记录与报告都是本机产物、发不发出去由用户决定。
+
 ## [0.4.7] - 2026-11-23
 
 本版**没有应用逻辑改动**,只为让 npm 页面拿到正确的 README(发布后才能生效)。

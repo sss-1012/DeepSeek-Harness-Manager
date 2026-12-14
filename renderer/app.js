@@ -2,6 +2,8 @@
 /* DeepSeek Harness 管理器 — 渲染进程逻辑。t() 来自 renderer/i18n.js（先于本文件加载）。*/
 const $ = (sel) => document.querySelector(sel)
 const $$ = (sel) => [...document.querySelectorAll(sel)]
+// 问题反馈入口。报告只在本机生成,是否提交完全由用户决定。
+const ISSUE_URL = 'https://github.com/sss-1012/DeepSeek-Harness-Manager/issues/new?template=bug_report.yml'
 
 const state = {
   bootstrap: null,
@@ -9,6 +11,7 @@ const state = {
   launch: { profile: 'web', args: '', port: null },
   updateInfo: null,
   desktop: null,
+  crashCount: 0,
 }
 
 // ---------- 工具 ----------
@@ -106,6 +109,7 @@ async function init() {
   bindPlugins()
   bindSearch()
   bindDiagnose()
+  bindCrash()
   bindBalance()
   bindSelfUpdate()
   bindLogBar()
@@ -817,7 +821,7 @@ function resetUpdateProgress(label = t("准备开始…")) {
 // 结果分档(见 src/compat.js):ok / profile-only / link-dangling / missing / load-failed / loader-missing
 const COMPAT_STATE_TEXT = {
   ok: t("正常"),
-  'profile-only': t("仅存在于 profile 内(dsh 0.2.x 可直接解析,无需处理)"),
+  'profile-only': t("仅存在于 profile 内(dsh 0.2.x/0.3.x 可直接解析,无需处理)"),
   'link-dangling': t("全局联接已断链,需重建"),
   'retired-bundle': t("上游已移除该 bundle,需从 profile 删除"),
   missing: t("找不到包,需先安装该插件"),
@@ -1382,7 +1386,7 @@ async function renderPlugins() {
     return `
     <tr>
       <td style="max-width:360px">
-        ${nameHtml}${pl.kind === 'bundle' ? '<span class="tag bundle">bundle</span>' : '<span class="tag">依赖</span>'}${pl.installState === 'missing' ? '<span class="tag missing">未安装</span>' : ''}
+        ${nameHtml}${pl.kind === 'bundle' ? '<span class="tag bundle">bundle</span>' : '<span class="tag">依赖</span>'}${pl.installSource === 'builtin' ? `<span class="tag builtin" title="${t("随 DSH 安装提供，随 DSH 更新，不能单独卸载")}">${t("内置")}</span>` : ''}${pl.installState === 'missing' ? `<span class="tag missing">${t("未安装")}</span>` : ''}
         ${pl.description ? `<div class="muted" style="font-size:12px">${esc(pl.description.slice(0, 120))}</div>` : ''}
       </td>
       <td><span class="pill">${esc(pl.version)}</span></td>
@@ -1392,9 +1396,9 @@ async function renderPlugins() {
         ` : '<span class="muted">—</span>'}
       </td>
       <td style="white-space:nowrap">
-        ${pl.installState === 'installed' ? `<button class="btn sm" data-update="${esc(pl.id)}" ${readOnly ? 'disabled' : ''}>更新</button>` : ''}
+        ${pl.installState === 'installed' && pl.installSource !== 'builtin' ? `<button class="btn sm" data-update="${esc(pl.id)}" ${readOnly ? 'disabled' : ''}>更新</button>` : ''}
         <button class="btn sm ghost" data-detail="${esc(pl.id)}">${t("详情")}</button>
-        ${pl.kind === 'bundle' ? `<button class="btn sm danger-ghost" data-uninstall="${esc(pl.id)}" ${readOnly ? 'disabled' : ''}>卸载</button>` : ''}
+        ${pl.kind === 'bundle' && pl.installSource !== 'builtin' ? `<button class="btn sm danger-ghost" data-uninstall="${esc(pl.id)}" ${readOnly ? 'disabled' : ''}>卸载</button>` : ''}
       </td>
     </tr>`
   }).join('')
@@ -1577,19 +1581,122 @@ function bindDiagnose() {
     toast(`${t("权限处理完成")}:\n${lines.join('\n')}`, r.ok ? 'ok' : 'error')
     appendLog('[security] ' + lines.join(' | '))
   }
-  $('#btn-diagnose').onclick = async () => {
-    const box = $('#diagnose-results')
-    box.innerHTML = t("<div class=\"muted\">诊断中…</div>")
-    const r = await window.dshm.runDiagnostics()
-    const icon = { ok: '✓', warn: '⚠', error: '✗' }
-    box.innerHTML = r.checks.map((c) => `
-      <div class="diag-item diag-${c.status}">
-        <span class="diag-status">${icon[c.status] || '?'}</span>
-        <span><b>${esc(c.label)}</b>: ${esc(c.detail || '')}</span>
-      </div>`).join('')
-    $('#diagnose-report').innerHTML = `${t("报告已生成")}: ${esc(r.reportPath)} <button class="btn sm" data-open-report>${t("打开")}</button>`
-    $('#diagnose-report').querySelector('[data-open-report]').onclick = () => window.dshm.openPath(r.reportPath)
+  $('#btn-diagnose').onclick = () => runDiagnose({ includeCrash: state.crashCount > 0 })
+  $('#btn-copy-report').onclick = async () => {
+    const text = $('#diagnose-preview').textContent || ''
+    if (!text) { toast(t("还没有可复制的报告,先点「开始诊断」"), 'error'); return }
+    try { await navigator.clipboard.writeText(text); toast(t("报告已复制到剪贴板"), 'ok') }
+    catch { await modal(t("问题报告"), `<pre class="update-log">${esc(text)}</pre>`, [{ label: t("关闭"), value: true, cls: 'primary' }]) }
   }
+  $('#btn-open-issues').onclick = () => window.dshm.openExternal(ISSUE_URL)
+  $('#btn-clear-crashes').onclick = async () => {
+    const ok = await modal(t("清除异常记录"),
+      t("将删除本机保存的崩溃上下文(已生成的报告文件不受影响)。继续?"),
+      [{ label: t("清除"), value: true, cls: 'primary' }, { label: t("取消"), value: false }])
+    if (!ok) return
+    await window.dshm.crashClear()
+    state.crashCount = 0
+    $('#diagnose-preview-wrap').hidden = true
+    refreshCrashBanner()
+    toast(t("异常记录已清除"), 'ok')
+  }
+}
+
+// ---------- 异常记录 / 问题报告 ----------
+// 设计:管理器只有一个「记录」动作和一个「生成报告」动作,没有「发送」动作。
+// 报告落到本机、写盘前已脱敏,是否贴出去由用户自己决定(见 PRIVACY.md)。
+
+async function runDiagnose(opts = {}) {
+  const box = $('#diagnose-results')
+  if (!box) return null
+  box.innerHTML = t("<div class=\"muted\">诊断中…</div>")
+  let r
+  try {
+    r = await window.dshm.runDiagnostics({ includeCrash: Boolean(opts.includeCrash) })
+  } catch (e) {
+    box.innerHTML = `<div class="warn-box">${t("诊断失败")}: ${esc(e && e.message)}</div>`
+    return null
+  }
+  const icon = { ok: '✓', warn: '⚠', error: '✗' }
+  box.innerHTML = r.checks.map((c) => `
+    <div class="diag-item diag-${c.status}">
+      <span class="diag-status">${icon[c.status] || '?'}</span>
+      <span><b>${esc(c.label)}</b>: ${esc(c.detail || '')}</span>
+    </div>`).join('')
+  const reportEl = $('#diagnose-report')
+  if (r.reportPath) {
+    reportEl.innerHTML = `${t("报告已生成")}: ${esc(r.reportPath)} <button class="btn sm" data-open-report>${t("打开")}</button>`
+    reportEl.querySelector('[data-open-report]').onclick = () => window.dshm.openPath(r.reportPath)
+  } else {
+    reportEl.textContent = t("报告未能写入磁盘,内容见下方预览(可直接复制)。")
+  }
+  renderReportPreview(r)
+  return r
+}
+
+function renderReportPreview(r) {
+  const wrap = $('#diagnose-preview-wrap')
+  if (!wrap) return
+  if (!r || !r.preview) { wrap.hidden = true; return }
+  $('#diagnose-preview').textContent = r.preview
+  const findings = $('#diagnose-findings')
+  if (findings) {
+    const items = r.findings || []
+    if (items.length) {
+      findings.innerHTML = `${t("发送前请检查这些残留")}: ` + items.map((x) => `<code>${esc(x.kind)}</code> ×${x.count}`).join('、')
+    } else {
+      findings.textContent = t("已脱敏:未发现令牌、邮箱或个人信息残留。")
+    }
+    findings.hidden = false
+  }
+  const cnt = $('#diagnose-crash-count')
+  if (cnt) cnt.textContent = r.crashCount ? `${t("本机有")} ${r.crashCount} ${t("条异常记录")}` : t("本机没有异常记录")
+  const clearBtn = $('#btn-clear-crashes')
+  if (clearBtn) clearBtn.hidden = !r.crashCount
+  wrap.hidden = false
+}
+
+// 崩溃可能是连环的(uncaughtException 反复触发)。记录照记,但提示条不要刷屏。
+let lastCrashToast = 0
+
+function bindCrash() {
+  const bar = $('#crash-banner')
+  if (!bar) return
+  $('#btn-crash-report').onclick = async () => {
+    goToView('diagnose')
+    bar.hidden = true
+    await runDiagnose({ includeCrash: true })
+  }
+  $('#btn-crash-later').onclick = () => { bar.hidden = true }
+  window.dshm.onCrash(() => {
+    refreshCrashBanner()
+    const now = Date.now()
+    if (now - lastCrashToast > 10000) {
+      lastCrashToast = now
+      toast(t("刚记录到一次异常,可在诊断页生成问题报告"), 'error')
+    }
+  })
+  refreshCrashBanner()
+}
+
+function goToView(name) {
+  const btn = $$('.nav-item').find((b) => b.dataset.view === name)
+  if (btn) btn.click()
+}
+
+async function refreshCrashBanner() {
+  const bar = $('#crash-banner')
+  if (!bar) return
+  let list = []
+  try { list = await window.dshm.crashList() } catch { list = [] }
+  state.crashCount = Array.isArray(list) ? list.length : 0
+  if (!state.crashCount) { bar.hidden = true; return }
+  const last = list[list.length - 1]
+  let when = ''
+  try { when = last && last.time ? new Date(last.time).toLocaleString() : '' } catch { when = '' }
+  $('#crash-banner-text').textContent =
+    `${t("上次运行记录了")} ${state.crashCount} ${t("次异常")}${when ? ` (${when})` : ''}`
+  bar.hidden = false
 }
 
 // ---------- 余额 ----------

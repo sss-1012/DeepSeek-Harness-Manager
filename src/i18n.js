@@ -70,6 +70,10 @@ const MANUAL_EN = {
     '目标 profile:': 'Target profile:',
     '安装删除会话插件': 'Install the delete-session plugin',
     '卸载': 'Uninstall',
+    '内置': 'Built-in',
+    '随 DSH 安装提供，随 DSH 更新，不能单独卸载': 'Shipped with DSH and updated together with DSH; cannot be uninstalled separately',
+    '{0} 是随 DSH 安装提供的官方内置插件,不能单独卸载;请在列表中启用或禁用。': '{0} is an official built-in plugin shipped with DSH and cannot be uninstalled separately; enable or disable it in the list instead.',
+    '{0} 是随 DSH 安装提供的官方内置插件,请随 DSH 一起更新,不能单独更新。': '{0} is an official built-in plugin shipped with DSH; update it together with DSH instead of updating it separately.',
     '🔍 搜索与安装插件': '🔍 Search & install plugins',
     '插件名 / 关键词,如 dsh-tool-*、RAG、git;本地来源时填目录路径':
       'Plugin name / keywords, e.g. dsh-tool-*, RAG, git; for the local source, a directory path',
@@ -172,6 +176,43 @@ const MANUAL_EN = {
     '软件渲染(命令行参数)': 'software rendering (command line)',
     '软件渲染(设置)': 'software rendering (setting)',
     '默认(硬件加速)': 'default (hardware acceleration)',
+
+    // ---- 异常记录 / 问题报告 ----
+    '生成问题报告': 'Generate a problem report',
+    '稍后': 'Later',
+    '问题报告': 'Problem report',
+    '问题报告(已脱敏)': 'Problem report (redacted)',
+    '报告在本机生成,写盘前已自动脱敏(用户名、令牌、邮箱)。管理器不会自行上传;复制、粘贴或关闭都由你决定。':
+      'The report is generated on this machine and redacted (usernames, tokens, email addresses) before it is written. The manager never uploads it; copying, pasting or closing it is up to you.',
+    '复制报告': 'Copy report',
+    '打开问题反馈页': 'Open the issue tracker',
+    '清除异常记录': 'Clear crash records',
+    '异常记录已清除': 'Crash records cleared',
+    '本机没有异常记录': 'No crash records on this machine',
+    '本机有': 'This machine has',
+    '条异常记录': 'crash record(s)',
+    '上次运行记录了': 'The previous run recorded',
+    '次异常': 'crash record(s)',
+    '刚记录到一次异常,可在诊断页生成问题报告':
+      'Just recorded a crash — you can generate a problem report from the Diagnostics page',
+    '发送前请检查这些残留': 'Check these leftovers before sharing',
+    '已脱敏:未发现令牌、邮箱或个人信息残留。': 'Redacted: no tokens, email addresses or personal data found.',
+    '报告已复制到剪贴板': 'Report copied to the clipboard',
+    '还没有可复制的报告,先点「开始诊断」': 'No report to copy yet — run diagnostics first',
+    '诊断失败': 'Diagnostics failed',
+    '报告未能写入磁盘,内容见下方预览(可直接复制)。':
+      'The report could not be written to disk; the content is in the preview below (you can copy it).',
+    '将删除本机保存的崩溃上下文(已生成的报告文件不受影响)。继续?':
+      'This deletes the crash context stored on this machine (already generated report files are untouched). Continue?',
+    '清除': 'Clear',
+    '检测到上次运行留下的异常记录': 'Found crash records left by the previous run',
+    '## 崩溃上下文': '## Crash context',
+    '本机记录了': 'This machine recorded',
+    '次异常。这些记录只保存在本机,管理器不会自动发送。':
+      'crash record(s). They stay on this machine only — the manager never sends them automatically.',
+    '## 日志尾部(最近 200 行)': '## Log tail (last 200 lines)',
+    '本报告已在写盘前自动脱敏(用户名、令牌、邮箱)。是否发送完全由你决定。':
+      'This report was redacted (usernames, tokens, email addresses) before it was written. Whether to share it is entirely up to you.',
 }
 
 // 机翻词条(scripts/i18n-translate.js 生成,见 src/i18n-en.json);手写优先。

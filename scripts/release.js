@@ -286,6 +286,7 @@ STEPS.test = () => {
   const suites = [
     { name: 'smoke(含 i18n 断言)', cmd: [process.execPath, ['scripts/smoke.js']] },
     { name: 'compat-repair(隔离 DSH_HOME)', cmd: [process.execPath, ['scripts/compat-repair-test.js']] },
+    { name: 'plugins-builtin(隔离 DSH_HOME)', cmd: [process.execPath, ['scripts/plugins-builtin-test.js']] },
     { name: 'plugin host 测试', cmd: [process.execPath, ['plugin/test/host.test.js']] },
     { name: 'i18n 覆盖闸门 --strict', cmd: [process.execPath, ['scripts/i18n-extract.js']] },
     { name: 'i18n 接线闸门 --strict', cmd: [process.execPath, ['scripts/i18n-check.js', '--strict']] },

@@ -1,6 +1,6 @@
 {
   "name": "dsh-harness-manager",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "在 DSH 界面里一键打开 DeepSeek Harness Manager(Windows 控制中心:环境/插件/诊断/更新回滚)",
   "keywords": [
     "dsh",
@@ -25,9 +25,6 @@
       "patch": "./cordis.patch.yml"
     },
     "client": {
-      "inject": [
-        "@deepseek-ai/dsh-client-runtime"
-      ],
       "platform": "web"
     }
   },

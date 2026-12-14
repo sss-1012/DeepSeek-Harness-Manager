@@ -17,7 +17,8 @@ Everything lives under `~/.dsh-manager/` (override with the `DSH_MANAGER_HOME` e
 | `backups/` | Pre-update backups of the profile's `package.json` and patch files |
 | `history/` | Start/stop records (time, duration, exit code) |
 | `logs/` | The app log shown in the window |
-| `reports/` | Diagnostics reports in Markdown, written only when you run Diagnostics |
+| `reports/` | Diagnostics reports in Markdown, written only when you run Diagnostics (redacted before they are written) |
+| `crashes/` | Recent crash context (last 10 exceptions, already redacted) — read by the report generator, never uploaded |
 | `install.json` | Path and version of the running app, so the DSH entry plugin can find it |
 
 Deleting `~/.dsh-manager/` removes all of it. Uninstalling the app does not touch `~/.dsh/` — that is
@@ -58,18 +59,38 @@ requests only, for networks with TLS interception.
 Launching the Harness starts `dsh` on your machine; whatever DSH itself sends (for example to a model
 provider) is outside this app's control — see DSH's own documentation.
 
-## Diagnostics reports and logs
+## Diagnostics reports, crash records and logs
 
-Reports and logs contain **local paths, versions, plugin names and permission listings** — not secret
-values. They are written to disk only (never uploaded), and only Diagnostics writes a report. Review them
-before sharing in a public issue: paths can contain your Windows user name.
+**Nothing in this section is ever uploaded by the manager.** There is no endpoint, no crash reporter and no
+"send" button. Reports and crash records are written to disk; sharing one is a manual action you take.
 
-There is no built-in log redaction or export yet: `~/.dsh-manager/logs/` is plain text, so read a file
-before attaching it.
+| File | Written when | Contains |
+|---|---|---|
+| `reports/diagnostic-report-*.md` | you click **Run diagnostics** | The environment checks, plus — in problem-report mode — recent crash records and the last 200 log lines |
+| `crashes/recent.json` | a crash is caught (rolling, last 10) | Exception name, message and stack for main-process errors, renderer crashes and abnormally exited child processes |
+
+**Reports are redacted before they are written**, not when they are shared — so the copy on your disk is
+already the one that is safe to paste. Redaction replaces:
+
+- your home directory with `<home>`, other `C:\Users\<name>` and `/home/<name>` paths with `<user>`
+- GitHub, npm and OpenAI-style tokens, `Bearer` credentials and JWTs with `<redacted>` / `<jwt>`
+- e-mail addresses with `<email>`
+
+The report also lists anything that still *looks* like sensitive data after redaction, so you can check it
+before copying. Report contents: tool and dsh versions, profile names, plugin parse results, port status,
+credential-storage status and file-permission listings. It contains **no** API keys, GitHub tokens,
+conversation content or file contents.
+
+Crash records exist so that "the window silently vanished" leaves evidence. You can delete them any time
+from **Diagnostics → Clear crash records**, or by deleting `~/.dsh-manager/crashes/`.
+
+Log files (`logs/`) are plain text and are **not** redacted on disk; a report includes only their last 200
+lines, redacted line by line. Read a raw log file before attaching it.
 
 ## Third parties
 
-This app bundles no analytics, no crash reporter and no ad SDK. It does not track usage. The only
+This app bundles no analytics, no remote crash reporter and no ad SDK. It does not track usage: crash
+records stay on your machine and never leave it on their own. The only
 third-party code is the dependencies listed in `package.json` (all local, all open source) plus
 DeepSeek Harness, which you install separately.
 

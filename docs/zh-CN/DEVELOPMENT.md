@@ -32,6 +32,7 @@ $env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
 node scripts/smoke.js      # 模块级冒烟测试(store / overrides / profiles / plugins / dsh / sources / resolver / update / history / diagnose)
 node scripts/e2e.js        # 隔离 DSH_HOME 下的端到端流程
 node scripts/e2e2.js       # 隔离环境下的卸载 + 更新备份流程
+node scripts/plugins-builtin-test.js  # 官方内置插件识别(隔离 DSH_HOME,不碰真实 dsh)
 node scripts/check-docs.js # 检查 README / docs 中所有链接与图片路径(--offline 跳过外部探测)
 node plugin/test/host.test.js    # DSH 入口插件:路由 / 注入 / 分支(mock 宿主,很快)
 node plugin/test/boot-check.mjs  # DSH 入口插件:在隔离 DSH_HOME 里真实启动 dsh(端口 3099)
@@ -223,6 +224,7 @@ DeepSeek-Harness-Manager/
   导致检查永远返回「未找到 loader,跳过」),逐 bundle 分档
   (`ok` / `profile-only` / `link-dangling` / `missing` / `load-failed` / `loader-missing`),
   用独立 Node 子进程做**加载探测**,修复(全局 `node_modules` 建目录联接)后**立即复验**
+- **插件列表的来源按真实解析链判定,不靠猜 `node_modules`**:`src/plugins/index.js` 先按上游 `resolveBundleDir` 的安装树优先规则解析全局 `@deepseek-ai/dsh` 自带的 bundle(名字在安装清单 `dependencies` 中声明且包体存在 → `installSource: 'builtin'`,版本与描述读自随 DSH 发行的包),再从 profile 的 `package.json` 解析链找第三方/按需安装包(`'profile'`);真正解析不到的才是 `missing`。内置 bundle 仍可通过管理器 overrides 启停,但列表不提供单独的更新/卸载按钮,后端 `uninstall`/`update` 也会拒绝:它们随 DSH 一起安装和更新
 - **官方桌面端独占 `profiles/desktop`**:`desktop.js` 负责识别(注册表),`profiles.js` 把该 profile 标记为
   `external` / `readOnly`;所有写入路径(启停、插件启停/更新/卸载、`compat.fixBundles`、备份还原)都拒绝它 ——
   官方文档明确 CLI 不得启动或修改该 profile
@@ -245,6 +247,8 @@ DeepSeek-Harness-Manager/
 `boot-check.mjs` 会在 `.dshm-plugin-check/` 下建一个一次性 profile,用
 `dsh plugin --profile mgr-test add link:<仓库>/plugin` 装插件,在隔离 `DSH_HOME` 下以
 `--port 3099 --no-open` 启动,校验全部路由后自动清理 —— **不会碰你真实的 `~/.dsh`,也不会碰 3080 上的服务**。
+dsh 0.3 起,Web 服务把**所有非导航请求**都挡在浏览器信任围栏后面(插件自己注册的路由也一样),裸探测会拿到 `401`;
+所以脚本先从启动日志里取 `?token=` 换到信任 cookie,后面每条路由与 `launch` 校验都带上它(在 0.2.x 上多带无副作用)。
 正式安装:
 
 ```powershell
