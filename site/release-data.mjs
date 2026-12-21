@@ -170,6 +170,65 @@ export function formatDateTimeUTC(iso) {
   return `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC`
 }
 
+/**
+ * 将浏览器本地计算出的文件信息与已核对的发布清单比对。
+ * 返回 status: 'match' | 'mismatch' | 'unmatched'
+ */
+export function verifyLocalFile(fileInfo, manifest) {
+  if (!isObject(fileInfo) || typeof fileInfo.sha256 !== 'string' || !SHA256_RE.test(fileInfo.sha256)) {
+    throw new Error('本地 SHA-256 无效')
+  }
+  const name = typeof fileInfo.name === 'string' ? fileInfo.name : ''
+  const size = Number.isSafeInteger(fileInfo.size) && fileInfo.size >= 0 ? fileInfo.size : null
+  const sha256 = fileInfo.sha256
+
+  if (!manifest || !isObject(manifest.assets)) {
+    return { status: 'unmatched', reason: 'no-manifest', matchedKind: null, expectedAsset: null }
+  }
+
+  const entries = ASSET_KINDS
+    .filter((kind) => isObject(manifest.assets[kind]))
+    .map((kind) => ({ kind, asset: manifest.assets[kind] }))
+
+  // 1. 优先按完整 SHA-256 精确匹配（即使文件被用户改名，也能确认内容一致）
+  const hashHit = entries.find(({ asset }) => asset.sha256 === sha256)
+  if (hashHit) {
+    return {
+      status: 'match',
+      reason: size !== null && size !== hashHit.asset.size ? 'hash-match' : 'exact-match',
+      matchedKind: hashHit.kind,
+      expectedAsset: hashHit.asset,
+      renamed: Boolean(name && name !== hashHit.asset.name),
+    }
+  }
+
+  // 2. 文件名匹配但哈希不一致 → 明确警示可能损坏或被篡改
+  const nameHit = entries.find(({ asset }) => name && name.toLowerCase() === asset.name.toLowerCase())
+  if (nameHit) {
+    return {
+      status: 'mismatch',
+      reason: 'name-match-hash-mismatch',
+      matchedKind: nameHit.kind,
+      expectedAsset: nameHit.asset,
+      renamed: false,
+    }
+  }
+
+  // 3. 文件大小恰好等于某产物但哈希不一致 → 也给出警示
+  const sizeHit = size !== null ? entries.find(({ asset }) => asset.size === size) : null
+  if (sizeHit) {
+    return {
+      status: 'mismatch',
+      reason: 'size-match-hash-mismatch',
+      matchedKind: sizeHit.kind,
+      expectedAsset: sizeHit.asset,
+      renamed: true,
+    }
+  }
+
+  return { status: 'unmatched', reason: 'no-match', matchedKind: null, expectedAsset: null }
+}
+
 /** GitHub Release Markdown → 单段纯文本摘要；输出只作为 textContent 使用。 */
 export function summarizeReleaseNotes(markdown, limit = 260) {
   if (typeof markdown !== 'string' || !markdown.trim()) return ''

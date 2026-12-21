@@ -149,24 +149,87 @@ function rawManifest(release, patch = {}) {
     ok('超长摘要按字符截断并加省略号', data.summarizeReleaseNotes('中'.repeat(10), 5) === '中中中中中…')
   }
 
-  console.log('=== 5. 静态页面契约 ===')
+  console.log('=== 5. 静态页面契约（多页） ===')
   {
-    const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8')
+    const pages = ['index.html', 'security.html', 'guide.html', 'versions.html', 'faq.html']
+    const pageHtml = Object.fromEntries(pages.map((p) => [p, fs.readFileSync(path.join(ROOT, 'site', p), 'utf8')]))
+    const allHtml = pages.map((p) => pageHtml[p]).join('\n')
     const css = fs.readFileSync(path.join(ROOT, 'site', 'style.css'), 'utf8')
     const app = fs.readFileSync(path.join(ROOT, 'site', 'app.mjs'), 'utf8')
+
+    for (const p of pages) {
+      const h = pageHtml[p]
+      ok(`${p} 无内联样式属性`, !/\sstyle=/.test(h))
+      ok(`${p} CSP 仅允许同源脚本和 GitHub API 连接`, h.includes("script-src 'self'") && h.includes("connect-src 'self' https://api.github.com") && !h.includes("'unsafe-inline'"))
+      ok(`${p} 不引用第三方前端脚本或样式`, !/<script[^>]+src="https?:/.test(h) && !/<link[^>]+href="https?:/.test(h))
+      ok(`${p} 标注当前导航页 aria-current="page"`, h.includes(`href="${p}" aria-current="page"`))
+      ok(`${p} 包含 Open Graph 分享元信息`, h.includes('property="og:title"') && h.includes('property="og:image"'))
+    }
+
     for (const text of ['当前稳定版', 'Windows 安装版', 'Windows 便携版', '当前版本尚未进行 Authenticode 代码签名', '版本记录', 'GitHub Releases', '问题反馈', '使用文档', 'DSH 插件市场收录页']) {
-      ok(`页面包含「${text}」`, html.includes(text) || app.includes(text))
+      ok(`站点包含「${text}」`, allHtml.includes(text) || app.includes(text))
     }
-    ok('页面无内联样式属性', !/\sstyle=/.test(html))
-    ok('CSP 仅允许同源脚本和 GitHub API 连接', html.includes("script-src 'self'") && html.includes("connect-src 'self' https://api.github.com") && !html.includes("'unsafe-inline'"))
-    ok('页面不引用第三方前端脚本或样式', !/<script[^>]+src="https?:/.test(html) && !/<link[^>]+href="https?:/.test(html))
-    for (const id of ['release-loading', 'release-error', 'release-empty', 'release-content', 'security-loading', 'security-error', 'security-empty', 'security-content', 'history-loading', 'history-error', 'history-empty', 'history-list', 'latest-downloads', 'security-assets', 'copy-toast']) {
-      ok(`#${id} 存在`, html.includes(`id="${id}"`))
+
+    const expectedIds = {
+      'index.html': ['release-loading', 'release-error', 'release-empty', 'release-content', 'latest-downloads', 'copy-toast'],
+      'security.html': ['security-loading', 'security-error', 'security-empty', 'security-content', 'security-assets', 'copy-toast'],
+      'guide.html': ['guide', 'copy-toast'],
+      'versions.html': ['history-loading', 'history-error', 'history-empty', 'history-list', 'copy-toast'],
+      'faq.html': ['faq', 'copy-toast'],
     }
+    for (const [p, ids] of Object.entries(expectedIds)) {
+      for (const id of ids) {
+        ok(`${p} 中 #${id} 存在`, pageHtml[p].includes(`id="${id}"`))
+      }
+    }
+
     ok('站内图片存在', fs.existsSync(path.join(ROOT, 'site', 'assets', 'icon.png')))
     ok('移动端断点与减少动效样式存在', css.includes('@media (max-width: 560px)') && css.includes('prefers-reduced-motion'))
     ok('加载骨架动画有定义', css.includes('@keyframes skeleton-shimmer'))
-    ok('没有把 GitHub Token 或 API key 写进前端', !/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|npm_[A-Za-z0-9]{20,}/.test(html + css + app))
+    ok('没有把 GitHub Token 或 API key 写进前端', !/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|npm_[A-Za-z0-9]{20,}/.test(allHtml + css + app))
+    ok('包含 PowerShell SHA-256 校验命令与复制能力', app.includes('Get-FileHash') && app.includes('dataset.copyText'))
+    ok('支持读取 GitHub API x-ratelimit-reset 提示恢复时间', app.includes('x-ratelimit-reset') && app.includes('rateLimitResetAt'))
+    ok('guide.html 包含配套插件安装命令', pageHtml['guide.html'].includes('dsh plugin --profile web add dsh-harness-manager'))
+    ok('faq.html 包含原生折叠问答', pageHtml['faq.html'].includes('<details class="faq-item"'))
+    ok('静态说明页不浪费 GitHub API 配额', app.includes('needsReleasesApi') && app.includes('if (!needsReleasesApi) return'))
+    ok('security.html 包含本地拖拽 SHA-256 校验器', pageHtml['security.html'].includes('id="local-verifier"') && pageHtml['security.html'].includes('id="verifier-dropzone"') && app.includes('crypto.subtle.digest'))
+  }
+
+  console.log('=== 6. 在线校验器匹配逻辑 ===')
+  {
+    const sampleHash = 'a'.repeat(64)
+    const otherHash = 'b'.repeat(64)
+    const manifest = {
+      version: '0.4.8',
+      assets: {
+        setup: { name: 'DeepSeek-Harness-Manager-0.4.8-setup.exe', size: 100, sha256: sampleHash },
+        portable: { name: 'DeepSeek-Harness-Manager-0.4.8-portable.exe', size: 90, sha256: 'c'.repeat(64) },
+      },
+    }
+    const exact = data.verifyLocalFile({ name: 'DeepSeek-Harness-Manager-0.4.8-setup.exe', size: 100, sha256: sampleHash }, manifest)
+    eq(exact.status, 'match', '完全一致返回 match')
+    eq(exact.matchedKind, 'setup', '识别出匹配产物为 setup')
+    eq(exact.renamed, false, '未改名时 renamed 为 false')
+
+    const renamed = data.verifyLocalFile({ name: 'my-installer.exe', size: 100, sha256: sampleHash }, manifest)
+    eq(renamed.status, 'match', '改名但哈希一致仍返回 match')
+    eq(renamed.renamed, true, '改名时标记 renamed 为 true')
+
+    const badHash = data.verifyLocalFile({ name: 'DeepSeek-Harness-Manager-0.4.8-setup.exe', size: 100, sha256: otherHash }, manifest)
+    eq(badHash.status, 'mismatch', '同名但哈希不同返回 mismatch')
+    eq(badHash.matchedKind, 'setup', '提示对应 setup')
+
+    const sizeHit = data.verifyLocalFile({ name: 'unknown.exe', size: 90, sha256: otherHash }, manifest)
+    eq(sizeHit.status, 'mismatch', '同大小但哈希不同返回 mismatch')
+    eq(sizeHit.matchedKind, 'portable', '提示对应 portable')
+
+    const unmatched = data.verifyLocalFile({ name: 'old.exe', size: 50, sha256: otherHash }, manifest)
+    eq(unmatched.status, 'unmatched', '无法匹配返回 unmatched')
+
+    const noManifest = data.verifyLocalFile({ name: 'a.exe', size: 50, sha256: otherHash }, null)
+    eq(noManifest.reason, 'no-manifest', '缺少清单时仍返回 no-manifest 状态')
+
+    throws(() => data.verifyLocalFile({ name: 'a.exe', size: 50, sha256: 'bad' }, manifest), /无效/, '非法本地哈希被拒绝')
   }
 
   console.log(`\ndownload-site tests: ${passed} assertions passed`)

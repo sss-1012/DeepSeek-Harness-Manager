@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'">
+  <meta name="description" content="核对 DeepSeek Harness Manager 最新稳定版安装包与便携版的 SHA-256 哈希值及 PowerShell 校验命令。">
+  <meta name="theme-color" content="#f4f8fb">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="安全校验 — DeepSeek Harness Manager">
+  <meta property="og:description" content="核对最新 Windows 稳定版安装包的 SHA-256 与 PowerShell 校验命令。">
+  <meta property="og:url" content="https://sss-1012.github.io/DeepSeek-Harness-Manager/security.html">
+  <meta property="og:image" content="https://sss-1012.github.io/DeepSeek-Harness-Manager/assets/icon.png">
+  <meta name="color-scheme" content="light">
+  <title>安全校验 — DeepSeek Harness Manager</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#security">跳到安全校验</a>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-copy-check" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/><path d="m11 14 2 2 3.5-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.8 2.8 19.5a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5L12 3.8Z"/><path d="M12 9.5v4.7m0 3.1h.01"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8v4.5h-4.5M4 16v-4.5h4.5"/><path d="M6.4 9.2A7 7 0 0 1 18 7.4l2 5.1M4 11.5l2 5.1a7 7 0 0 0 11.6-1.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.3 2.8 7.6 7 9.8 4.2-2.2 7-5.5 7-9.8V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 18.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="DeepSeek Harness Manager，回到首页">
+        <img class="brand-icon" src="assets/icon.png" width="36" height="36" alt="">
+        <span class="brand-name">DeepSeek Harness <b>Manager</b></span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a href="index.html">下载</a>
+        <a href="security.html" aria-current="page">安全校验</a>
+        <a href="guide.html">使用指南</a>
+        <a href="versions.html">版本记录</a>
+        <a href="faq.html">常见问题</a>
+        <a class="nav-ext" href="https://github.com/sss-1012/DeepSeek-Harness-Manager" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="security page-section" id="security" aria-labelledby="security-title">
+      <div class="wrap security-grid">
+        <div class="security-left">
+          <div class="section-intro">
+            <h1 class="page-h1" id="security-title">安装前，先核对。</h1>
+            <p class="section-lead">每个正式版本都会从实际构建产物生成 SHA-256。下载后计算本地哈希，与这里公开的值一致，再运行安装包。</p>
+            <div class="unsigned-note">
+              <span class="unsigned-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></span>
+              <div>
+                <strong>当前版本尚未进行 Authenticode 代码签名</strong>
+                <p>Windows SmartScreen 可能因此显示「已保护你的电脑」。这是对未知发布者的提示，不代表本页的哈希校验结果。</p>
+              </div>
+            </div>
+            <p class="small-note">SHA-256 用于确认文件与发布时一致，不等同于发布者身份签名。</p>
+          </div>
+
+          <section class="verifier-card" id="local-verifier" aria-labelledby="verifier-title">
+            <div class="verifier-head">
+              <div>
+                <span class="section-label">在线校验器</span>
+                <h2 id="verifier-title">拖入安装包快捷校验</h2>
+              </div>
+              <span class="privacy-badge">仅本地计算 · 不上传</span>
+            </div>
+
+            <input class="sr-only" id="verifier-file" type="file" accept=".exe,application/octet-stream">
+            <label class="dropzone" id="verifier-dropzone" for="verifier-file" tabindex="0">
+              <span class="dropzone-icon" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg></span>
+              <span class="dropzone-title">拖入安装包，或点击选择</span>
+              <span class="dropzone-hint">在浏览器本地计算 SHA&#8209;256，不会上传文件</span>
+            </label>
+
+            <div class="verifier-busy" id="verifier-busy" role="status" aria-live="polite" hidden>
+              <span class="verifier-spinner" aria-hidden="true"></span>
+              <div>
+                <strong>正在本机计算 SHA&#8209;256…</strong>
+                <p id="verifier-busy-detail">—</p>
+              </div>
+            </div>
+
+            <div class="verifier-error" id="verifier-error" role="alert" hidden>
+              <span class="verifier-status-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></span>
+              <div>
+                <strong>无法在当前浏览器中计算哈希</strong>
+                <p id="verifier-error-detail"></p>
+              </div>
+            </div>
+
+            <div class="verifier-result" id="verifier-result" aria-live="polite" hidden>
+              <div class="verifier-banner" id="verifier-banner">
+                <span class="verifier-status-icon" id="verifier-status-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+                <div class="verifier-banner-text">
+                  <strong id="verifier-status-title">—</strong>
+                  <p id="verifier-status-detail">—</p>
+                </div>
+                <button class="verifier-reset" type="button" id="verifier-reset">重新校验</button>
+              </div>
+
+              <dl class="artifact-facts verifier-facts">
+                <div class="artifact-fact"><dt>文件名称</dt><dd id="verifier-file-name">—</dd></div>
+                <div class="artifact-fact"><dt>文件大小</dt><dd id="verifier-file-size">—</dd></div>
+                <div class="artifact-fact"><dt>匹配结果</dt><dd id="verifier-match-label">—</dd></div>
+              </dl>
+
+              <div class="hash-row verifier-hash-row">
+                <span class="hash-label">本地文件 SHA-256</span>
+                <code class="hash-value" id="verifier-local-hash">—</code>
+                <button class="copy-button" type="button" id="verifier-copy-local" data-copy-text="" data-copy-label="本地 SHA-256" aria-label="复制本地 SHA-256">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                  <svg class="icon icon-copied" aria-hidden="true"><use href="#i-copy-check"/></svg>
+                  <span class="copy-label">复制</span>
+                </button>
+              </div>
+
+              <div class="verify-cmd-row verifier-expected-row" id="verifier-expected-row" hidden>
+                <span class="verify-cmd-label" id="verifier-expected-label">官方清单 SHA-256</span>
+                <code class="verify-cmd-value" id="verifier-expected-hash">—</code>
+                <button class="copy-button copy-button-subtle" type="button" id="verifier-copy-expected" data-copy-text="" data-copy-label="官方 SHA-256" aria-label="复制官方 SHA-256">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                  <svg class="icon icon-copied" aria-hidden="true"><use href="#i-copy-check"/></svg>
+                  <span class="copy-label">复制</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="integrity-panel">
+          <div class="integrity-state integrity-loading" id="security-loading" role="status" aria-live="polite">
+            <span class="sr-only">正在读取安全校验信息…</span>
+            <div class="skeleton skeleton-title" aria-hidden="true"></div>
+            <div class="skeleton skeleton-artifact" aria-hidden="true"></div>
+            <div class="skeleton skeleton-artifact" aria-hidden="true"></div>
+          </div>
+
+          <div class="integrity-state integrity-message" id="security-error" hidden>
+            <span class="state-icon state-icon-light" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>安全信息暂不可用</h3>
+            <p id="security-error-detail">发布清单尚未通过核对，因此这里不展示哈希或下载按钮。</p>
+            <div class="inline-actions">
+              <button class="text-button" type="button" data-retry>重新加载</button>
+              <a class="text-link" href="https://github.com/sss-1012/DeepSeek-Harness-Manager/releases" target="_blank" rel="noopener noreferrer">在 GitHub Releases 核对原始文件 <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </div>
+
+          <div class="integrity-state integrity-message" id="security-empty" hidden>
+            <span class="state-icon state-icon-light" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>暂无可核对的稳定版</h3>
+            <p>第一个正式稳定版发布后，安装包信息和 SHA-256 会出现在这里。</p>
+          </div>
+
+          <div id="security-content" hidden>
+            <div class="integrity-head">
+              <div>
+                <span class="section-label">校验清单</span>
+                <h3>本次发布产物</h3>
+              </div>
+              <span class="version-chip" id="integrity-version">—</span>
+            </div>
+            <div class="artifact-list" id="security-assets"></div>
+            <div class="integrity-foot">
+              <a id="security-release-link" class="text-link" href="https://github.com/sss-1012/DeepSeek-Harness-Manager/releases" target="_blank" rel="noopener noreferrer">在 GitHub Release 查看来源 <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+              <span>清单由发布流程自动生成</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="project-links">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/icon.png" width="44" height="44" alt="">
+          <div>
+            <p class="footer-name">DeepSeek Harness Manager</p>
+            <p class="footer-tagline">DeepSeek Harness 的 Windows 控制中心。</p>
+          </div>
+        </div>
+        <nav class="footer-links" aria-label="项目入口">
+          <a href="https://github.com/sss-1012/DeepSeek-Harness-Manager" target="_blank" rel="noopener noreferrer"><span>GitHub 仓库</span><small>源码、更新日志与项目说明</small><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="https://github.com/sss-1012/DeepSeek-Harness-Manager/releases" target="_blank" rel="noopener noreferrer"><span>GitHub Releases</span><small>全部版本与原始发布资产</small><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="https://github.com/sss-1012/DeepSeek-Harness-Manager/issues" target="_blank" rel="noopener noreferrer"><span>问题反馈</span><small>报告问题或提出建议</small><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="https://github.com/sss-1012/DeepSeek-Harness-Manager/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer"><span>使用文档</span><small>安装、配置与故障排查</small><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="https://awesome-dsh-plugin.com/p/sss-1012/DeepSeek-Harness-Manager--plugin/" target="_blank" rel="noopener noreferrer"><span>DSH 插件市场收录页</span><small>在 DSH 界面里添加管理器入口</small><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p>DeepSeek Harness Manager · MIT License · 本项目与 DeepSeek 官方无隶属关系</p>
+        <p>页面直接读取 GitHub 公开数据，仅在本标签页短期缓存，不收集访问统计。</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>
+    <div class="noscript-note">安全校验页需要 JavaScript 读取发布清单。你也可以直接前往 <a href="https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/latest">GitHub Releases</a> 核对 <code>SHA256SUMS.txt</code>。</div>
+  </noscript>
+</body>
+</html>
