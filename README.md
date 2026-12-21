@@ -6,7 +6,7 @@
 
 Launch, manage plugins, diagnose problems, update, and roll back your DSH environment — without living in the command line.
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20release-2ea44f?logo=windows&logoColor=white)](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20release-2ea44f?logo=windows&logoColor=white)](https://sss-1012.github.io/DeepSeek-Harness-Manager/)
 [![Latest release](https://img.shields.io/github/v/release/sss-1012/DeepSeek-Harness-Manager?label=release)](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/sss-1012/DeepSeek-Harness-Manager/release.yml?label=build)](https://github.com/sss-1012/DeepSeek-Harness-Manager/actions)
 [![GitHub stars](https://img.shields.io/github/stars/sss-1012/DeepSeek-Harness-Manager?style=flat)](https://github.com/sss-1012/DeepSeek-Harness-Manager/stargazers)
@@ -90,9 +90,9 @@ DSH Manager puts the whole lifecycle in one window:
 
 ## Download
 
-The easiest way to get started is the latest Windows release:
+The recommended entry point is the **[Download Center](https://sss-1012.github.io/DeepSeek-Harness-Manager/)**: it reads GitHub Releases directly and shows the latest stable version, publish date, installer sizes and SHA-256 values, plus earlier stable releases.
 
-**[⬇ Download the latest release](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/latest)**
+You can also download directly from **[GitHub Releases](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/latest)**.
 
 Two build types are published:
 
@@ -104,9 +104,9 @@ Two build types are published:
 > **About the SmartScreen prompt.** These builds are not code-signed yet, so the first launch may show
 > *"Windows protected your PC"*. That is Microsoft Defender SmartScreen reacting to an app it cannot
 > attribute to a known publisher — not a malware detection. Choose **More info → Run anyway**, or
-> right-click the downloaded file → **Properties → Unblock** before running it. If the release includes a
-> `SHA256SUMS.txt` asset, you can check your download with
-> `Get-FileHash <file> -Algorithm SHA256`. Why this happens, and how it gets fixed, is documented in
+> right-click the downloaded file → **Properties → Unblock** before running it. The download center shows each artifact's
+> SHA-256 from the release's `release-manifest.json`; you can also check a download with
+> `Get-FileHash <file> -Algorithm SHA256` against `SHA256SUMS.txt` in the Release. Why SmartScreen appears, and how it gets fixed, is documented in
 > [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ### Requirements

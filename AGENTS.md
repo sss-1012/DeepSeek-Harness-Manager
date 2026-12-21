@@ -84,7 +84,7 @@ Before claiming a change works, run at least `smoke.js`, `check-docs.js --offlin
    portable locally and let CI (or a machine where the app is closed) produce the setup, then
    `npm run sync-releases --only v<version>`.
 3. Push a `v*` tag; `.github/workflows/release.yml` builds on `windows-latest` and publishes the GitHub
-   Release (both installers plus `SHA256SUMS.txt`). CI must pass first (`.github/workflows/ci.yml`).
+   Release (both installers plus `SHA256SUMS.txt` and `release-manifest.json`). CI must pass first (`.github/workflows/ci.yml`).
 4. Optional: `npm run sync-releases` mirrors every published release back into the same archive.
 
 Steps 3–4 are automated: **`npm run release`** (`scripts/release.js`) runs pre-flight (version / notes / tag /

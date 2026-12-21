@@ -28,6 +28,12 @@ jobs:
       - name: 核心模块冒烟测试
         run: node scripts/smoke.js
 
+      - name: 发布清单生成测试
+        run: node scripts/release-manifest-test.js
+
+      - name: 下载中心逻辑与页面契约测试
+        run: node scripts/download-site-test.js
+
       - name: 文档相对链接检查
         run: node scripts/check-docs.js --offline
 

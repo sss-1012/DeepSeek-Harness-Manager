@@ -1,6 +1,7 @@
 # 依赖与构建产物
 node_modules/
 dist/
+_site/
 
 # 本地缓存(打包/安装依赖时生成)
 .npm-cache/

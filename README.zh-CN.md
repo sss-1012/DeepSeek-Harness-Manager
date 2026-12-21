@@ -6,7 +6,7 @@
 
 启动、管理插件、诊断故障、更新与回滚你的 DSH 环境 —— 不必事事回到命令行。
 
-[![下载 Windows 版本](https://img.shields.io/badge/下载-Windows%20发布版-2ea44f?logo=windows&logoColor=white)](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/latest)
+[![下载 Windows 版本](https://img.shields.io/badge/下载-Windows%20发布版-2ea44f?logo=windows&logoColor=white)](https://sss-1012.github.io/DeepSeek-Harness-Manager/)
 [![最新发布](https://img.shields.io/github/v/release/sss-1012/DeepSeek-Harness-Manager?label=release)](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases)
 [![构建状态](https://img.shields.io/github/actions/workflow/status/sss-1012/DeepSeek-Harness-Manager/release.yml?label=build)](https://github.com/sss-1012/DeepSeek-Harness-Manager/actions)
 [![GitHub stars](https://img.shields.io/github/stars/sss-1012/DeepSeek-Harness-Manager?style=flat)](https://github.com/sss-1012/DeepSeek-Harness-Manager/stargazers)
@@ -89,9 +89,9 @@ DSH Manager 把整个生命周期收进一个窗口:
 
 ## 下载
 
-推荐直接下载最新的 Windows 发布版:
+推荐前往 **[下载中心](https://sss-1012.github.io/DeepSeek-Harness-Manager/)** 获取最新稳定版：自动读取 GitHub Releases，展示版本、发布日期、安装包大小与 SHA-256，也可查看历史稳定版本。
 
-**[⬇ 下载最新版本](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/latest)**
+也可以直接从 **[GitHub Releases](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/latest)** 下载。
 
 发布两种形式:
 
@@ -103,7 +103,7 @@ DSH Manager 把整个生命周期收进一个窗口:
 > **关于 SmartScreen 提示。** 目前的发布版尚未做代码签名,首次运行可能弹出「Windows 已保护你的电脑」。
 > 这是 Microsoft Defender SmartScreen 对"无法归属到已知发布者的应用"的默认反应,**不是病毒告警**:
 > 点 **更多信息 → 仍要运行** 即可;也可以先右键下载的文件 → **属性 → 解除锁定** 再运行。
-> 若该发布版带有 `SHA256SUMS.txt`,可用 `Get-FileHash <文件> -Algorithm SHA256` 校验下载是否完整。
+> 下载中心会展示每个产物的 SHA-256（来自正式版附带的 `release-manifest.json`）；也可用 `Get-FileHash <文件> -Algorithm SHA256` 与 Release 里的 `SHA256SUMS.txt` 核对。
 > 该提示的成因与修复方式见 [docs/zh-CN/DEVELOPMENT.md](docs/zh-CN/DEVELOPMENT.md)。
 
 ### 环境要求
