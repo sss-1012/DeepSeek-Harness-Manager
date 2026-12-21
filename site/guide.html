@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' data: https://dsh-manager.goatcounter.com; connect-src 'self' https://dsh-manager.goatcounter.com; base-uri 'self'; form-action 'none'">
   <meta name="description" content="对比 DeepSeek Harness Manager 安装版与便携版，查看环境要求、启动流程及配套 DSH 插件安装命令。">
   <meta name="theme-color" content="#f4f8fb">
   <meta property="og:type" content="website">
@@ -16,6 +16,7 @@
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.mjs"></script>
+  <script data-goatcounter="https://dsh-manager.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#guide">跳到使用指南</a>
@@ -137,7 +138,7 @@
       </div>
       <div class="footer-bottom">
         <p>DeepSeek Harness Manager · MIT License · 本项目与 DeepSeek 官方无隶属关系</p>
-        <p>本页为静态说明内容，不请求 GitHub API，不收集访问统计。</p>
+        <p>本页为静态说明内容，不请求 GitHub API；使用无 Cookie 的 GoatCounter 进行匿名访问统计。</p>
       </div>
     </div>
   </footer>

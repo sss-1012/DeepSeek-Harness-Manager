@@ -160,8 +160,16 @@ function rawManifest(release, patch = {}) {
     for (const p of pages) {
       const h = pageHtml[p]
       ok(`${p} 无内联样式属性`, !/\sstyle=/.test(h))
-      ok(`${p} CSP 仅允许同源脚本和同源请求`, h.includes("script-src 'self'") && h.includes("connect-src 'self';") && !h.includes('api.github.com') && !h.includes("'unsafe-inline'"))
-      ok(`${p} 不引用第三方前端脚本或样式`, !/<script[^>]+src="https?:/.test(h) && !/<link[^>]+href="https?:/.test(h))
+      ok(
+        `${p} CSP 仅允许同源资源与 GoatCounter 统计`,
+        h.includes("script-src 'self' https://gc.zgo.at;")
+          && h.includes("connect-src 'self' https://dsh-manager.goatcounter.com;")
+          && h.includes("img-src 'self' data: https://dsh-manager.goatcounter.com;")
+          && !h.includes('api.github.com')
+          && !h.includes("'unsafe-inline'"),
+      )
+      ok(`${p} 仅引入 GoatCounter 统计脚本，无其他第三方前端资源`, !/<script[^>]+src="https?:(?!\/\/gc\.zgo\.at\/count\.js")/.test(h) && !/<link[^>]+href="https?:/.test(h))
+      ok(`${p} 已配置 GoatCounter 站点地址`, h.includes('data-goatcounter="https://dsh-manager.goatcounter.com/count"'))
       ok(`${p} 标注当前导航页 aria-current="page"`, h.includes(`href="${p}" aria-current="page"`))
       ok(`${p} 包含 Open Graph 分享元信息`, h.includes('property="og:title"') && h.includes('property="og:image"'))
     }
