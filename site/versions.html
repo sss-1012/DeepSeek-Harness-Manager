@@ -25,6 +25,8 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.3 2.8 7.6 7 9.8 4.2-2.2 7-5.5 7-9.8V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -100,6 +102,26 @@
       </div>
     </div>
   </footer>
+
+  <dialog class="source-modal" id="download-modal" aria-labelledby="download-modal-title">
+    <div class="source-modal-box">
+      <div class="source-modal-head">
+        <div>
+          <span class="section-label">选择下载源</span>
+          <h2 id="download-modal-title">选择下载线路</h2>
+          <p class="source-modal-file" id="download-modal-file">—</p>
+        </div>
+        <button class="modal-close" type="button" id="download-modal-close" aria-label="关闭窗口">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="source-list" id="download-modal-sources"></div>
+      <p class="source-modal-note">
+        <svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span>加速镜像仅转发 GitHub Release 原始文件；历史版本校验值可在对应 GitHub Release 的 <code>SHA256SUMS.txt</code> 中核对。</span>
+      </p>
+    </div>
+  </dialog>
 
   <div class="toast" id="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <noscript>

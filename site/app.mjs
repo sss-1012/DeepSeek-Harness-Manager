@@ -6,6 +6,7 @@ import {
   findDownloadAssets,
   findManifestAsset,
   validateManifest,
+  buildDownloadSources,
   verifyLocalFile,
   formatBytes,
   formatExactBytes,
@@ -58,6 +59,11 @@ const historyErrorDetail = $('history-error-detail')
 const historyEmpty = $('history-empty')
 const historyList = $('history-list')
 const copyToast = $('copy-toast')
+const downloadModal = $('download-modal')
+const downloadModalTitle = $('download-modal-title')
+const downloadModalFile = $('download-modal-file')
+const downloadModalSources = $('download-modal-sources')
+const downloadModalClose = $('download-modal-close')
 const verifierCard = $('local-verifier')
 const verifierFile = $('verifier-file')
 const verifierDropzone = $('verifier-dropzone')
@@ -221,6 +227,9 @@ function renderDownloadButton(kind, asset, version) {
   const size = formatBytes(asset.size)
   const a = node('a', `download-button download-button-${kind === 'setup' ? 'primary' : 'secondary'}`)
   a.href = asset.url
+  a.dataset.downloadOfficialUrl = asset.url
+  a.dataset.downloadTitle = `${copy.title} v${version}`
+  a.dataset.downloadFile = `${asset.name} · ${size}`
   a.setAttribute('aria-label', `下载${copy.title} v${version}，${size}，文件 ${asset.name}`)
 
   const iconWrap = node('span', 'download-icon')
@@ -387,6 +396,9 @@ function renderHistory(releases) {
       if (!asset) continue
       const link = node('a', 'history-download')
       link.href = asset.url
+      link.dataset.downloadOfficialUrl = asset.url
+      link.dataset.downloadTitle = `${ASSET_COPY[kind].title} ${release.tagName}`
+      link.dataset.downloadFile = `${asset.name} · ${formatBytes(asset.size)}`
       link.setAttribute('aria-label', `下载 ${release.tagName} ${ASSET_COPY[kind].title}，${formatBytes(asset.size)}`)
       appendIcon(link, 'i-download', 'icon icon-xs')
       link.append(node('span', '', `${ASSET_COPY[kind].kind} · ${formatBytes(asset.size)}`))
@@ -931,11 +943,91 @@ function initScrollReveal() {
   for (const el of targets) observer.observe(el)
 }
 
+function closeDownloadModal() {
+  if (downloadModal && downloadModal.open) downloadModal.close()
+}
+
+function openDownloadModal({ url, title, file }) {
+  if (!downloadModal || !downloadModalSources || typeof downloadModal.showModal !== 'function') return false
+  let sources
+  try {
+    sources = buildDownloadSources(url)
+  } catch {
+    return false
+  }
+
+  if (downloadModalTitle) downloadModalTitle.textContent = title || '选择下载线路'
+  if (downloadModalFile) downloadModalFile.textContent = file || ''
+  downloadModalSources.replaceChildren()
+
+  for (const source of sources) {
+    const a = node('a', `source-option${source.id === 'gh-proxy' ? ' source-option-primary' : ''}`)
+    a.href = source.url
+    a.rel = 'noopener noreferrer'
+    a.dataset.sourceLabel = source.label
+
+    const text = node('span', 'source-option-text')
+    const head = node('span', 'source-option-head')
+    head.append(node('strong', '', source.label))
+    if (source.badge) {
+      head.append(node('span', `source-badge${source.isMirror ? ' source-badge-mirror' : ''}`, source.badge))
+    }
+    const meta = node('span', 'source-option-note', `${source.host} · ${source.note}`)
+    text.append(head, meta)
+
+    const action = node('span', 'source-option-cta')
+    action.append(document.createTextNode('下载'))
+    appendIcon(action, 'i-arrow-right', 'icon icon-cta')
+
+    a.append(text, action)
+    downloadModalSources.appendChild(a)
+  }
+
+  downloadModal.showModal()
+  return true
+}
+
+function bindDownloadModal() {
+  if (!downloadModal) return
+
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('a[data-download-official-url]')
+    if (!trigger) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    const opened = openDownloadModal({
+      url: trigger.dataset.downloadOfficialUrl,
+      title: trigger.dataset.downloadTitle,
+      file: trigger.dataset.downloadFile,
+    })
+    if (opened) event.preventDefault()
+  })
+
+  if (downloadModalClose) {
+    downloadModalClose.addEventListener('click', closeDownloadModal)
+  }
+
+  downloadModal.addEventListener('click', (event) => {
+    if (event.target === downloadModal) {
+      closeDownloadModal()
+      return
+    }
+    const option = event.target.closest('.source-option')
+    if (option) {
+      const label = option.dataset.sourceLabel || '所选线路'
+      window.setTimeout(() => {
+        closeDownloadModal()
+        showToast(`已开始通过「${label}」下载`)
+      }, 80)
+    }
+  })
+}
+
 function bindEvents() {
   for (const button of document.querySelectorAll('[data-retry]')) {
     button.addEventListener('click', () => { load({ force: true }) })
   }
   document.addEventListener('click', handleCopy)
+  bindDownloadModal()
   bindVerifier()
 }
 

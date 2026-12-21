@@ -30,6 +30,8 @@
     <symbol id="i-windows" viewBox="0 0 24 24"><path d="M4 5.5 11 4.5v7H4v-6ZM13 4.2 20 3v8.5h-7V4.2ZM4 13.5h7v7L4 19.5v-6ZM13 13.5h7V21l-7-1.2v-6.3Z"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5"/></symbol>
     <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.4v9.2L12 21l-8-4.4V7.4L12 3Z"/><path d="m4.3 7.5 7.7 4.3 7.7-4.3M12 11.8V21M8 5.2l8 4.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.3 2.8 7.6 7 9.8 4.2-2.2 7-5.5 7-9.8V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -146,6 +148,26 @@
       </div>
     </div>
   </footer>
+
+  <dialog class="source-modal" id="download-modal" aria-labelledby="download-modal-title">
+    <div class="source-modal-box">
+      <div class="source-modal-head">
+        <div>
+          <span class="section-label">选择下载源</span>
+          <h2 id="download-modal-title">选择下载线路</h2>
+          <p class="source-modal-file" id="download-modal-file">—</p>
+        </div>
+        <button class="modal-close" type="button" id="download-modal-close" aria-label="关闭窗口">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="source-list" id="download-modal-sources"></div>
+      <p class="source-modal-note">
+        <svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span>加速镜像仅转发 GitHub Release 原始文件；下载后建议前往 <a class="text-link" href="security.html">安全校验页</a> 核对 SHA&#8209;256。</span>
+      </p>
+    </div>
+  </dialog>
 
   <div class="toast" id="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <noscript>

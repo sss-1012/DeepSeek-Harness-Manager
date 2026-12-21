@@ -201,6 +201,7 @@ function rawManifest(release, patch = {}) {
     ok('faq.html 包含原生折叠问答', pageHtml['faq.html'].includes('<details class="faq-item"'))
     ok('静态说明页不浪费 GitHub API 配额', app.includes('needsReleasesApi') && app.includes('if (!needsReleasesApi) return'))
     ok('security.html 包含本地拖拽 SHA-256 校验器', pageHtml['security.html'].includes('id="local-verifier"') && pageHtml['security.html'].includes('id="verifier-dropzone"') && app.includes('crypto.subtle.digest'))
+    ok('index.html 与 versions.html 包含下载源选择弹窗', pageHtml['index.html'].includes('id="download-modal"') && pageHtml['versions.html'].includes('id="download-modal"') && app.includes('buildDownloadSources'))
   }
 
   console.log('=== 6. 在线校验器匹配逻辑 ===')
@@ -255,6 +256,17 @@ function rawManifest(release, patch = {}) {
     throws(() => data.parseSnapshot({ ...snap, product: 'Other' }), /product/, '错误 product 被拒绝')
     throws(() => data.parseSnapshot({ ...snap, generatedAt: 'bad-date' }), /时间/, '无效生成时间被拒绝')
     throws(() => data.parseSnapshot({ ...snap, releases: null }), /releases/, '缺少 releases 数组被拒绝')
+  }
+
+  console.log('=== 8. 下载源（镜像与官方直连） ===')
+  {
+    const official = 'https://github.com/sss-1012/DeepSeek-Harness-Manager/releases/download/v0.4.8/DeepSeek-Harness-Manager-0.4.8-setup.exe'
+    const sources = data.buildDownloadSources(official)
+    eq(sources.map((s) => s.id), ['gh-proxy', 'ghfast', 'github'], '按主镜像 → 备用镜像 → 官方直连顺序返回')
+    eq(sources[0].url, `https://gh-proxy.com/${official}`, 'gh-proxy 镜像地址拼接正确')
+    eq(sources[1].url, `https://ghfast.top/${official}`, 'ghfast 备用镜像地址拼接正确')
+    eq(sources[2].url, official, '官方直连保持原始 GitHub Release 地址')
+    throws(() => data.buildDownloadSources('https://evil.example/a.exe'), /官方 GitHub Release/, '拒绝为非官方地址生成镜像链接')
   }
 
   console.log(`\ndownload-site tests: ${passed} assertions passed`)

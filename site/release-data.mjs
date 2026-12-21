@@ -6,6 +6,24 @@ export const MANIFEST_NAME = 'release-manifest.json'
 export const SNAPSHOT_NAME = 'releases-snapshot.json'
 export const MAX_HISTORY = 6
 export const ASSET_KINDS = ['setup', 'portable']
+export const DOWNLOAD_MIRRORS = [
+  {
+    id: 'gh-proxy',
+    label: '国内加速镜像',
+    host: 'gh-proxy.com',
+    badge: '国内推荐',
+    note: '第三方 GitHub 加速代理，适合国内网络直接下载',
+    prefix: 'https://gh-proxy.com/',
+  },
+  {
+    id: 'ghfast',
+    label: '备用加速镜像',
+    host: 'ghfast.top',
+    badge: null,
+    note: '主镜像较慢或不可用时可切换到此备用线路',
+    prefix: 'https://ghfast.top/',
+  },
+]
 
 const SHA256_RE = /^[0-9a-f]{64}$/
 const ASSET_FILE_RE = /^DeepSeek-Harness-Manager-(.+)-(setup|portable)\.exe$/i
@@ -216,6 +234,33 @@ export function validateManifest(manifest, release) {
     releaseNotes: manifest.releaseNotes,
     assets,
   }
+}
+
+/** 根据官方 GitHub Release 下载地址生成可选下载源列表（仅接受本仓库官方链接）。 */
+export function buildDownloadSources(officialUrl) {
+  if (typeof officialUrl !== 'string' || !officialUrl.startsWith(DOWNLOAD_PREFIX)) {
+    throw new Error('仅支持为官方 GitHub Release 下载地址生成下载源')
+  }
+  return [
+    ...DOWNLOAD_MIRRORS.map((m) => ({
+      id: m.id,
+      label: m.label,
+      host: m.host,
+      badge: m.badge,
+      note: m.note,
+      url: `${m.prefix}${officialUrl}`,
+      isMirror: true,
+    })),
+    {
+      id: 'github',
+      label: 'GitHub 官方直连',
+      host: 'github.com',
+      badge: '官方源',
+      note: '直接从 GitHub Releases 下载原始安装包',
+      url: officialUrl,
+      isMirror: false,
+    },
+  ]
 }
 
 /** 人读的下载体积（Windows 惯例按 1024 进制显示 MB）。 */
