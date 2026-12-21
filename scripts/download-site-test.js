@@ -66,6 +66,7 @@ function rawManifest(release, patch = {}) {
 
 ;(async () => {
   const data = await import(pathToFileURL(path.join(__dirname, '..', 'site', 'release-data.mjs')).href)
+  const { prerenderIndexHtml, prerenderSecurityHtml, prerenderVersionsHtml } = require('./prerender-site')
   const ROOT = path.resolve(__dirname, '..')
 
   console.log('=== 1. Release 过滤、校验与排序 ===')
@@ -267,6 +268,26 @@ function rawManifest(release, patch = {}) {
     eq(sources[1].url, `https://ghfast.top/${official}`, 'ghfast 备用镜像地址拼接正确')
     eq(sources[2].url, official, '官方直连保持原始 GitHub Release 地址')
     throws(() => data.buildDownloadSources('https://evil.example/a.exe'), /官方 GitHub Release/, '拒绝为非官方地址生成镜像链接')
+  }
+
+  console.log('=== 9. 构建期静态预渲染（无 JS / AI 读取可见） ===')
+  {
+    const releases = data.parseStableReleases([
+      rawRelease({ tagName: 'v1.2.3', body: '## 更新\n- 修复 `<script>` 转义问题' }),
+      rawRelease({ tagName: 'v1.1.0', published_at: '2026-06-01T00:00:00Z', body: '历史版本说明' }),
+    ])
+    const manifest = data.validateManifest(rawManifest(releases[0]), releases[0])
+
+    const indexOut = prerenderIndexHtml(fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8'), releases[0], manifest, data)
+    ok('预渲染 index.html 展示真实版本号 v1.2.3', indexOut.includes('<strong id="latest-version">v1.2.3</strong>'))
+    ok('预渲染 index.html 展示真实下载链接且取消 hidden', indexOut.includes('id="release-content">') && indexOut.includes('DeepSeek-Harness-Manager-1.2.3-setup.exe') && indexOut.includes('id="release-loading" role="status" aria-live="polite" hidden'))
+    ok('预渲染 index.html 无内联样式属性', !/\sstyle=/.test(indexOut))
+
+    const securityOut = prerenderSecurityHtml(fs.readFileSync(path.join(ROOT, 'site', 'security.html'), 'utf8'), manifest, data)
+    ok('预渲染 security.html 展示真实 SHA-256 与 PowerShell 命令', securityOut.includes('a'.repeat(64)) && securityOut.includes('Get-FileHash') && securityOut.includes('id="security-content" data-prerendered="true">'))
+
+    const versionsOut = prerenderVersionsHtml(fs.readFileSync(path.join(ROOT, 'site', 'versions.html'), 'utf8'), releases, data)
+    ok('预渲染 versions.html 展示历史版本 v1.1.0', versionsOut.includes('v1.1.0') && versionsOut.includes('历史版本说明') && versionsOut.includes('id="history-list" data-prerendered="true">'))
   }
 
   console.log(`\ndownload-site tests: ${passed} assertions passed`)

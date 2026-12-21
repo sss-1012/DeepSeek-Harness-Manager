@@ -4,6 +4,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
+const { prerenderSite } = require('./prerender-site')
 
 const ROOT = path.resolve(__dirname, '..')
 
@@ -50,6 +51,7 @@ async function main() {
   fs.cpSync(source, out, { recursive: true })
   fs.writeFileSync(path.join(out, data.MANIFEST_NAME), `${JSON.stringify(raw, null, 2)}\n`, 'utf8')
   fs.writeFileSync(path.join(out, data.SNAPSHOT_NAME), `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8')
+  prerenderSite(out, releases, manifest, data)
   console.log(`site built: ${out}`)
   console.log(`  latest stable: ${latest.tagName} (${latest.publishedAt})`)
   for (const [kind, a] of Object.entries(manifest.assets)) {

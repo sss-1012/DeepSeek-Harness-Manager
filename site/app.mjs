@@ -506,16 +506,22 @@ async function load({ force = false } = {}) {
   if (!needsReleasesApi) return
   const generation = ++loadGeneration
 
+  const isPrerendered = Boolean(
+    (hasRelease && releasePanel.dataset.prerendered === 'true')
+    || (hasSecurity && securityContent.dataset.prerendered === 'true')
+    || (hasHistory && (historyList.dataset.prerendered === 'true' || historyEmpty.dataset.prerendered === 'true')),
+  )
+
   if (!force) {
     const cached = readCache()
     if (cached) {
-      showLoading()
+      if (!isPrerendered) showLoading()
       renderFromData(cached.stable, cached.manifestRaw)
       return
     }
   }
 
-  showLoading()
+  if (force || !isPrerendered) showLoading()
   clearCache()
 
   let snapshotRaw
