@@ -64,7 +64,9 @@ const verifierDropzone = $('verifier-dropzone')
 const verifierBusy = $('verifier-busy')
 const verifierBusyDetail = $('verifier-busy-detail')
 const verifierError = $('verifier-error')
+const verifierErrorTitle = $('verifier-error-title')
 const verifierErrorDetail = $('verifier-error-detail')
+const verifierErrorReset = $('verifier-error-reset')
 const verifierResult = $('verifier-result')
 const verifierBanner = $('verifier-banner')
 const verifierStatusIcon = $('verifier-status-icon')
@@ -671,6 +673,44 @@ function bufferToHex(buffer) {
   return hex
 }
 
+const MAX_VERIFY_BYTES = 512 * 1024 * 1024
+const DSH_EXE_NAME_RE = /^DeepSeek-Harness-Manager-(.+)-(setup|portable)\.exe$/i
+
+function showVerifierError(title, detail) {
+  if (!hasVerifier) return
+  if (verifierErrorTitle) verifierErrorTitle.textContent = title
+  if (verifierErrorDetail) verifierErrorDetail.textContent = detail
+  toggle(verifierDropzone, false)
+  toggle(verifierBusy, false)
+  toggle(verifierResult, false)
+  toggle(verifierError, true)
+}
+
+function validateFileBeforeVerify(file) {
+  const name = (file && typeof file.name === 'string') ? file.name.trim() : ''
+  if (!name) return { title: '无法读取文件', detail: '未识别到有效的文件名。请拖入单个 Windows 安装包（.exe）。' }
+  if (!/\.exe$/i.test(name)) {
+    const ext = name.includes('.') ? name.slice(name.lastIndexOf('.')).toLowerCase() : '无扩展名'
+    return {
+      title: '不支持的文件类型',
+      detail: `当前拖入的是「${name}」（${ext}）。校验器仅支持 DeepSeek Harness Manager 的 Windows 安装包（.exe）。`,
+    }
+  }
+  if (file.size === 0) {
+    return {
+      title: '文件为空（0 字节）',
+      detail: `「${name}」没有内容，无法校验。请确认安装包已完整下载后重试。`,
+    }
+  }
+  if (file.size > MAX_VERIFY_BYTES) {
+    return {
+      title: '文件体积异常',
+      detail: `「${name}」大小为 ${formatBytes(file.size)}，超出管理器安装包正常范围（≤ 512 MB）。请确认没有拖错文件。`,
+    }
+  }
+  return null
+}
+
 function renderVerifierResult(info) {
   if (!hasVerifier) return
   const check = verifyLocalFile(info, currentManifest)
@@ -685,7 +725,7 @@ function renderVerifierResult(info) {
   if (check.status === 'match') {
     const kindText = ASSET_COPY[check.matchedKind]?.kind || check.matchedKind
     verifierBanner.classList.add('is-match')
-    setVerifierIcon('i-check')
+    setVerifierIcon('i-shield')
     verifierStatusTitle.textContent = `校验通过 — 与 v${currentManifest.version} 官方${kindText}一致`
     verifierStatusDetail.textContent = check.renamed
       ? `文件内容与官方 ${check.expectedAsset.name} 完全一致（本地文件名已修改，不影响一致性）。`
@@ -699,7 +739,7 @@ function renderVerifierResult(info) {
   } else if (check.status === 'mismatch') {
     const kindText = ASSET_COPY[check.matchedKind]?.kind || check.matchedKind
     verifierBanner.classList.add('is-mismatch')
-    setVerifierIcon('i-alert')
+    setVerifierIcon('i-shield-x')
     verifierStatusTitle.textContent = `校验未通过 — 与官方${kindText}哈希不一致`
     verifierStatusDetail.textContent = check.reason === 'size-match-hash-mismatch'
       ? `文件大小与 ${check.expectedAsset.name} 相同，但 SHA-256 不一致。请勿运行，建议从官方 Release 重新下载。`
@@ -711,16 +751,25 @@ function renderVerifierResult(info) {
     verifierExpectedHash.title = check.expectedAsset.sha256
     verifierCopyExpected.dataset.copyText = check.expectedAsset.sha256
   } else {
-    verifierBanner.classList.add('is-unmatched')
-    setVerifierIcon('i-shield')
     if (check.reason === 'no-manifest') {
+      verifierBanner.classList.add('is-unmatched')
+      setVerifierIcon('i-alert')
       verifierStatusTitle.textContent = '已计算本地 SHA-256（暂未载入官方清单）'
       verifierStatusDetail.textContent = '当前未能取得官方发布清单，无法自动比对；你可以复制下方哈希，前往 GitHub Releases 核对 SHA256SUMS.txt。'
       verifierMatchLabel.textContent = '待核对'
     } else {
-      verifierStatusTitle.textContent = `未匹配当前稳定版 v${currentManifest.version}`
-      verifierStatusDetail.textContent = '本地文件的 SHA-256 不在当前稳定版清单中。如果你下载的是历史版本，请前往对应 GitHub Release 核对；否则建议重新下载。'
-      verifierMatchLabel.textContent = '未匹配当前稳定版'
+      verifierBanner.classList.add('is-mismatch')
+      setVerifierIcon('i-shield-x')
+      const nameMatch = DSH_EXE_NAME_RE.exec(info.name || '')
+      if (nameMatch && nameMatch[1] !== currentManifest.version) {
+        verifierStatusTitle.textContent = `版本不匹配（这是 v${nameMatch[1]}，当前为 v${currentManifest.version}）`
+        verifierStatusDetail.textContent = `「${info.name}」看起来是其他版本的管理器安装包，不在当前稳定版 v${currentManifest.version} 的校验清单中。如需核对历史版本，请前往对应 GitHub Release 查看 SHA256SUMS.txt。`
+        verifierMatchLabel.textContent = `其他版本（v${nameMatch[1]}）`
+      } else {
+        verifierStatusTitle.textContent = '非当前稳定版安装包'
+        verifierStatusDetail.textContent = `「${info.name}」的文件名与 SHA-256 均未匹配 DeepSeek Harness Manager v${currentManifest.version}。请确认是否拖入了无关的 .exe 文件。`
+        verifierMatchLabel.textContent = '未匹配当前稳定版'
+      }
     }
     verifierExpectedRow.hidden = true
     verifierExpectedHash.textContent = '—'
@@ -749,12 +798,17 @@ async function handleVerifyFile(file) {
   if (!hasVerifier || !file) return
   const generation = ++verifyGeneration
 
+  const invalid = validateFileBeforeVerify(file)
+  if (invalid) {
+    showVerifierError(invalid.title, invalid.detail)
+    return
+  }
+
   if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== 'function') {
-    verifierErrorDetail.textContent = '当前环境不支持 Web Crypto API（需要 HTTPS 或 localhost）。请使用页面上方的 PowerShell Get-FileHash 命令在本地校验。'
-    toggle(verifierDropzone, false)
-    toggle(verifierBusy, false)
-    toggle(verifierResult, false)
-    toggle(verifierError, true)
+    showVerifierError(
+      '当前环境不支持本地哈希计算',
+      'Web Crypto API 需要 HTTPS 或 localhost 环境。请使用右侧的 PowerShell Get-FileHash 命令在本地校验。',
+    )
     return
   }
 
@@ -774,23 +828,34 @@ async function handleVerifyFile(file) {
     renderVerifierResult(lastVerifiedFile)
   } catch (error) {
     if (generation !== verifyGeneration) return
-    verifierErrorDetail.textContent = `读取或计算文件失败（${error?.message || '未知错误'}）。请重试，或使用 PowerShell Get-FileHash 命令校验。`
-    toggle(verifierDropzone, false)
-    toggle(verifierBusy, false)
-    toggle(verifierResult, false)
-    toggle(verifierError, true)
+    showVerifierError(
+      '读取或计算文件失败',
+      `未能读取「${file.name}」（${error?.message || '未知错误'}）。请确认拖入的不是文件夹且文件未被占用，或改用 PowerShell 校验。`,
+    )
   }
+}
+
+function handleDroppedFiles(fileList) {
+  if (!fileList || !fileList.length) return
+  if (fileList.length > 1) {
+    showVerifierError(
+      '一次只能校验一个文件',
+      `你同时拖入了 ${fileList.length} 个文件。请只拖入单个 DeepSeek Harness Manager 安装包（.exe）。`,
+    )
+    return
+  }
+  handleVerifyFile(fileList[0])
 }
 
 function bindVerifier() {
   if (!hasVerifier) return
 
   verifierFile.addEventListener('change', () => {
-    const file = verifierFile.files && verifierFile.files[0]
-    if (file) handleVerifyFile(file)
+    handleDroppedFiles(verifierFile.files)
   })
 
   verifierReset.addEventListener('click', resetVerifier)
+  if (verifierErrorReset) verifierErrorReset.addEventListener('click', resetVerifier)
 
   verifierDropzone.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -821,21 +886,19 @@ function bindVerifier() {
   verifierDropzone.addEventListener('drop', (event) => {
     prevent(event)
     verifierDropzone.classList.remove('is-dragover')
-    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]
-    if (file) handleVerifyFile(file)
+    handleDroppedFiles(event.dataTransfer && event.dataTransfer.files)
   })
 
-  // 如果用户在结果页直接拖入新文件，也支持无缝重新校验。
+  // 如果用户在结果页或报错页直接拖入新文件，也支持无缝重新校验。
   verifierCard.addEventListener('dragover', (event) => {
     if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')) {
       event.preventDefault()
     }
   })
   verifierCard.addEventListener('drop', (event) => {
-    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]
-    if (!file) return
+    if (!event.dataTransfer || !event.dataTransfer.files || !event.dataTransfer.files.length) return
     event.preventDefault()
-    handleVerifyFile(file)
+    handleDroppedFiles(event.dataTransfer.files)
   })
 }
 

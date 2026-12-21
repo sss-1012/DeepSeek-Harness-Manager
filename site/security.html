@@ -27,6 +27,7 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.8 2.8 19.5a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5L12 3.8Z"/><path d="M12 9.5v4.7m0 3.1h.01"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8v4.5h-4.5M4 16v-4.5h4.5"/><path d="M6.4 9.2A7 7 0 0 1 18 7.4l2 5.1M4 11.5l2 5.1a7 7 0 0 0 11.6-1.8"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.3 2.8 7.6 7 9.8 4.2-2.2 7-5.5 7-9.8V6l-7-3Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+    <symbol id="i-shield-x" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.3 2.8 7.6 7 9.8 4.2-2.2 7-5.5 7-9.8V6l-7-3Z"/><path d="m9.5 9.5 5 5m0-5-5 5"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 18.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></symbol>
@@ -91,11 +92,12 @@
             </div>
 
             <div class="verifier-error" id="verifier-error" role="alert" hidden>
-              <span class="verifier-status-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></span>
-              <div>
-                <strong>无法在当前浏览器中计算哈希</strong>
+              <span class="verifier-status-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield-x"/></svg></span>
+              <div class="verifier-banner-text">
+                <strong id="verifier-error-title">无法校验该文件</strong>
                 <p id="verifier-error-detail"></p>
               </div>
+              <button class="verifier-reset" type="button" id="verifier-error-reset">重新选择</button>
             </div>
 
             <div class="verifier-result" id="verifier-result" aria-live="polite" hidden>

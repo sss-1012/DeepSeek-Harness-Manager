@@ -2106,27 +2106,34 @@ button {
 
 .verifier-error {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-columns: 34px minmax(0, 1fr);
   align-items: start;
-  gap: 10px;
+  gap: 10px 12px;
   margin-top: 16px;
-  padding: 14px 16px;
-  border: 1px solid #efd498;
+  padding: 14px 15px;
+  border: 1px solid #f0b9b4;
   border-radius: 13px;
-  background: #fff6e5;
-  color: var(--amber-ink);
+  background: #fff1f0;
+  color: #8f1c13;
+}
+
+.verifier-error .verifier-status-icon {
+  background: #ffd9d6;
+  color: #b42318;
 }
 
 .verifier-error strong {
   display: block;
   font-size: 14px;
+  line-height: 1.4;
 }
 
 .verifier-error p {
   margin: 4px 0 0;
-  color: #684909;
-  font-size: 13px;
+  color: #7a271a;
+  font-size: 12.5px;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .verifier-result {
@@ -2146,17 +2153,17 @@ button {
 }
 
 .verifier-banner.is-match {
-  border-color: #a9dec4;
-  background: #eefaf4;
+  border-color: #b7d0f6;
+  background: var(--blue-soft);
 }
 
 .verifier-banner.is-match .verifier-status-icon {
-  background: #d1f1e1;
-  color: var(--green);
+  background: #dceaff;
+  color: var(--blue-strong);
 }
 
 .verifier-banner.is-match strong {
-  color: #0b5d3b;
+  color: #103b8c;
 }
 
 .verifier-banner.is-mismatch {
