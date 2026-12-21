@@ -160,7 +160,7 @@ function rawManifest(release, patch = {}) {
     for (const p of pages) {
       const h = pageHtml[p]
       ok(`${p} 无内联样式属性`, !/\sstyle=/.test(h))
-      ok(`${p} CSP 仅允许同源脚本和 GitHub API 连接`, h.includes("script-src 'self'") && h.includes("connect-src 'self' https://api.github.com") && !h.includes("'unsafe-inline'"))
+      ok(`${p} CSP 仅允许同源脚本和同源请求`, h.includes("script-src 'self'") && h.includes("connect-src 'self';") && !h.includes('api.github.com') && !h.includes("'unsafe-inline'"))
       ok(`${p} 不引用第三方前端脚本或样式`, !/<script[^>]+src="https?:/.test(h) && !/<link[^>]+href="https?:/.test(h))
       ok(`${p} 标注当前导航页 aria-current="page"`, h.includes(`href="${p}" aria-current="page"`))
       ok(`${p} 包含 Open Graph 分享元信息`, h.includes('property="og:title"') && h.includes('property="og:image"'))
@@ -188,7 +188,7 @@ function rawManifest(release, patch = {}) {
     ok('加载骨架动画有定义', css.includes('@keyframes skeleton-shimmer'))
     ok('没有把 GitHub Token 或 API key 写进前端', !/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|npm_[A-Za-z0-9]{20,}/.test(allHtml + css + app))
     ok('包含 PowerShell SHA-256 校验命令与复制能力', app.includes('Get-FileHash') && app.includes('dataset.copyText'))
-    ok('支持读取 GitHub API x-ratelimit-reset 提示恢复时间', app.includes('x-ratelimit-reset') && app.includes('rateLimitResetAt'))
+    ok('前端不直连 GitHub API，改为读取同源发布快照', app.includes('fetchSnapshot') && app.includes('SNAPSHOT_NAME') && !app.includes('RELEASES_API_URL') && !app.includes('api.github.com'))
     ok('guide.html 包含配套插件安装命令', pageHtml['guide.html'].includes('dsh plugin --profile web add dsh-harness-manager'))
     ok('faq.html 包含原生折叠问答', pageHtml['faq.html'].includes('<details class="faq-item"'))
     ok('静态说明页不浪费 GitHub API 配额', app.includes('needsReleasesApi') && app.includes('if (!needsReleasesApi) return'))
@@ -230,6 +230,23 @@ function rawManifest(release, patch = {}) {
     eq(noManifest.reason, 'no-manifest', '缺少清单时仍返回 no-manifest 状态')
 
     throws(() => data.verifyLocalFile({ name: 'a.exe', size: 50, sha256: 'bad' }, manifest), /无效/, '非法本地哈希被拒绝')
+  }
+
+  console.log('=== 7. 同源发布快照生成与校验 ===')
+  {
+    const parsed = data.parseStableReleases([rawRelease({ tagName: 'v1.2.3' }), rawRelease({ tagName: 'v1.0.0', published_at: '2026-01-01T00:00:00Z' })])
+    const snap = data.buildSnapshot(parsed, '2026-12-21T13:00:00.000Z')
+    eq(snap.schema, 1, '快照 schema 为 1')
+    eq(snap.product, 'DeepSeekHarnessManager', '快照 product 正确')
+    eq(snap.releases.length, 2, '快照保留全部稳定版')
+    ok('快照剥离构建期 apiUrl 字段', !('apiUrl' in snap.releases[0].assets[0]))
+
+    const validated = data.parseSnapshot(snap)
+    eq(validated.releases.map((r) => r.tagName), ['v1.2.3', 'v1.0.0'], '快照校验通过并保持时间倒序')
+    throws(() => data.parseSnapshot({ ...snap, schema: 2 }), /schema/, '未知快照 schema 被拒绝')
+    throws(() => data.parseSnapshot({ ...snap, product: 'Other' }), /product/, '错误 product 被拒绝')
+    throws(() => data.parseSnapshot({ ...snap, generatedAt: 'bad-date' }), /时间/, '无效生成时间被拒绝')
+    throws(() => data.parseSnapshot({ ...snap, releases: null }), /releases/, '缺少 releases 数组被拒绝')
   }
 
   console.log(`\ndownload-site tests: ${passed} assertions passed`)

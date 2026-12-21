@@ -3,6 +3,7 @@ export const REPO = 'sss-1012/DeepSeek-Harness-Manager'
 export const RELEASES_API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=30`
 export const RELEASES_PAGE_URL = `https://github.com/${REPO}/releases`
 export const MANIFEST_NAME = 'release-manifest.json'
+export const SNAPSHOT_NAME = 'releases-snapshot.json'
 export const MAX_HISTORY = 6
 export const ASSET_KINDS = ['setup', 'portable']
 
@@ -72,6 +73,81 @@ export function parseStableReleases(payload) {
     seen.add(r.tagName)
     return true
   })
+}
+
+/** 将已校验的稳定版列表裁剪为可公开部署的同源快照（去掉 apiUrl 等构建期字段）。 */
+export function buildSnapshot(releases, generatedAt = new Date().toISOString()) {
+  if (!Array.isArray(releases)) throw new Error('快照源数据不是数组')
+  if (!validDate(generatedAt)) throw new Error('快照生成时间无效')
+  return {
+    schema: 1,
+    product: 'DeepSeekHarnessManager',
+    generatedAt: new Date(generatedAt).toISOString(),
+    releases: releases.map((r) => ({
+      tagName: r.tagName,
+      version: r.version,
+      title: r.title,
+      publishedAt: new Date(r.publishedAt).toISOString(),
+      htmlUrl: r.htmlUrl,
+      body: typeof r.body === 'string' ? r.body : '',
+      assets: (r.assets || []).map((a) => ({
+        name: a.name,
+        size: a.size,
+        url: a.url,
+      })),
+    })),
+  }
+}
+
+/** 校验同源 releases-snapshot.json，确保结构、来源和下载地址可信。 */
+export function parseSnapshot(payload) {
+  if (!isObject(payload)) throw new Error('发布快照不是 JSON 对象')
+  if (payload.schema !== 1) throw new Error(`发布快照 schema 不受支持: ${String(payload.schema)}`)
+  if (payload.product !== 'DeepSeekHarnessManager') throw new Error('发布快照 product 不匹配')
+  if (!validDate(payload.generatedAt)) throw new Error('发布快照生成时间无效')
+  if (!Array.isArray(payload.releases)) throw new Error('发布快照缺少 releases 数组')
+
+  const releases = []
+  for (const raw of payload.releases) {
+    if (!isObject(raw)) continue
+    if (typeof raw.tagName !== 'string' || !raw.tagName.trim()) continue
+    if (!validDate(raw.publishedAt)) continue
+    if (typeof raw.htmlUrl !== 'string' || !raw.htmlUrl.startsWith(`${RELEASE_PREFIX}tag/`)) continue
+    if (!Array.isArray(raw.assets)) continue
+
+    const assets = []
+    for (const a of raw.assets) {
+      if (!isObject(a)) continue
+      if (typeof a.name !== 'string' || !a.name) continue
+      if (!Number.isSafeInteger(a.size) || a.size < 0) continue
+      if (typeof a.url !== 'string' || !a.url.startsWith(DOWNLOAD_PREFIX)) continue
+      assets.push({ name: a.name, size: a.size, url: a.url, apiUrl: null })
+    }
+
+    const tagName = raw.tagName.trim()
+    releases.push({
+      tagName,
+      version: typeof raw.version === 'string' && raw.version.trim() ? raw.version.trim() : normalizeTag(tagName),
+      title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : tagName,
+      publishedAt: new Date(raw.publishedAt).toISOString(),
+      htmlUrl: raw.htmlUrl,
+      body: typeof raw.body === 'string' ? raw.body : '',
+      assets,
+    })
+  }
+
+  releases.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || b.version.localeCompare(a.version, 'en'))
+  const seen = new Set()
+  const unique = releases.filter((r) => {
+    if (seen.has(r.tagName)) return false
+    seen.add(r.tagName)
+    return true
+  })
+
+  return {
+    generatedAt: new Date(payload.generatedAt).toISOString(),
+    releases: unique,
+  }
 }
 
 /** 从 API 资产中找出某个版本实际存在的安装包；不凭文件名拼下载地址。 */

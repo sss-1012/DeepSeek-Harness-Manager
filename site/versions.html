@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
   <meta name="description" content="查看 DeepSeek Harness Manager 历史正式稳定版本、更新摘要与安装包下载链接。">
   <meta name="theme-color" content="#f4f8fb">
   <meta property="og:type" content="website">
@@ -49,7 +49,7 @@
         <div class="section-heading-row">
           <div>
             <h1 class="page-h1" id="versions-title">版本记录</h1>
-            <p>直接读取 GitHub Releases，仅展示公开的正式稳定版本。</p>
+            <p>仅展示公开的正式稳定版本；数据随发布流程自动同步。</p>
           </div>
           <a class="quiet-link" href="https://github.com/sss-1012/DeepSeek-Harness-Manager/releases" target="_blank" rel="noopener noreferrer">全部 Releases <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
@@ -95,7 +95,7 @@
       </div>
       <div class="footer-bottom">
         <p>DeepSeek Harness Manager · MIT License · 本项目与 DeepSeek 官方无隶属关系</p>
-        <p>页面直接读取 GitHub 公开数据，仅在本标签页短期缓存，不收集访问统计。</p>
+        <p>页面读取同源发布快照，不直连 GitHub API，不收集访问统计。</p>
       </div>
     </div>
   </footer>

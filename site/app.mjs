@@ -1,8 +1,8 @@
 import {
-  RELEASES_API_URL,
   MANIFEST_NAME,
+  SNAPSHOT_NAME,
   MAX_HISTORY,
-  parseStableReleases,
+  parseSnapshot,
   findDownloadAssets,
   findManifestAsset,
   validateManifest,
@@ -15,7 +15,7 @@ import {
 } from './release-data.mjs'
 
 const REQUEST_TIMEOUT_MS = 15000
-const CACHE_KEY = 'dsh-manager.download-center.v1'
+const CACHE_KEY = 'dsh-manager.download-center.v2'
 const CACHE_TTL_MS = 5 * 60 * 1000
 const ASSET_COPY = {
   setup: {
@@ -408,21 +408,24 @@ function readCache() {
     if (!raw) return null
     const cached = JSON.parse(raw)
     if (!cached || !Number.isFinite(cached.savedAt) || Date.now() - cached.savedAt > CACHE_TTL_MS) return null
-    const stable = parseStableReleases(cached.releases)
-    if (!stable.length) return null
-    const latest = stable[0]
-    if (!findManifestAsset(latest)) return null
-    const manifest = validateManifest(cached.manifest, latest)
-    return { stable, manifestRaw: cached.manifest, manifest }
+    const parsed = parseSnapshot(cached.snapshot)
+    if (!parsed.releases.length) return null
+    const latest = parsed.releases[0]
+    if (needsManifest) {
+      if (!findManifestAsset(latest)) return null
+      const manifest = validateManifest(cached.manifest, latest)
+      return { stable: parsed.releases, manifestRaw: cached.manifest, manifest }
+    }
+    return { stable: parsed.releases, manifestRaw: null, manifest: null }
   } catch {
     try { sessionStorage.removeItem(CACHE_KEY) } catch { /* 沙箱或隐私模式禁用存储 */ }
     return null
   }
 }
 
-function writeCache(releases, manifestRaw) {
+function writeCache(snapshotRaw, manifestRaw) {
   try {
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), releases, manifest: manifestRaw }))
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), snapshot: snapshotRaw, manifest: manifestRaw }))
   } catch { /* 存储已满或被禁用时不影响在线渲染 */ }
 }
 
@@ -443,24 +446,18 @@ async function request(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
   }
 }
 
-async function fetchReleases() {
-  const res = await request(RELEASES_API_URL, { headers: { Accept: 'application/vnd.github+json' } })
+async function fetchSnapshot() {
+  const url = new URL(`./${SNAPSHOT_NAME}`, import.meta.url)
+  const res = await request(url, { headers: { Accept: 'application/json' } })
   if (!res.ok) {
-    const error = new Error(`GitHub API HTTP ${res.status}`)
+    const error = new Error(`发布快照 HTTP ${res.status}`)
     error.httpStatus = res.status
-    const resetHeader = res.headers?.get?.('x-ratelimit-reset')
-    if (resetHeader && /^\d+$/.test(resetHeader)) {
-      const resetMs = Number(resetHeader) * 1000
-      if (Number.isFinite(resetMs) && resetMs > Date.now()) {
-        error.rateLimitResetAt = new Date(resetMs).toISOString()
-      }
-    }
     throw error
   }
   try {
     return await res.json()
   } catch {
-    throw new Error('GitHub API 返回了无法解析的数据')
+    throw new Error('发布快照不是有效的 JSON')
   }
 }
 
@@ -485,19 +482,12 @@ function renderFromData(stable, manifestRaw) {
 
 function describeReleaseError(error) {
   if (error && error.httpStatus) {
-    const status = error.httpStatus
-    if (status === 403 || status === 429) {
-      const resetNote = error.rateLimitResetAt
-        ? `预计 ${formatDateTimeUTC(error.rateLimitResetAt)} 恢复。`
-        : ''
-      return `GitHub API 暂时限制了访问（HTTP ${status}，可能达到频率上限）。${resetNote}为避免展示过期版本，下载入口已隐藏；请稍后重试或直接前往 GitHub Releases。`
-    }
-    return `GitHub API 返回 HTTP ${status}。下载入口已隐藏；请稍后重试或直接前往 GitHub Releases。`
+    return `同源发布快照返回 HTTP ${error.httpStatus}。为避免展示过期版本，下载入口已隐藏；请稍后重试或直接前往 GitHub Releases。`
   }
   if (error && /JSON|数据|解析/.test(error.message || '')) {
-    return 'GitHub Releases 返回的数据格式异常。为避免展示错误版本，下载入口已隐藏；请直接前往 GitHub Releases 核对。'
+    return '发布快照数据格式异常。为避免展示错误版本，下载入口已隐藏；请直接前往 GitHub Releases 核对。'
   }
-  return '无法连接 GitHub API。为避免展示过期版本，下载入口已隐藏；请检查网络后重试，或直接前往 GitHub Releases。'
+  return '无法读取同源发布快照。为避免展示过期版本，下载入口已隐藏；请检查网络后重试，或直接前往 GitHub Releases。'
 }
 
 async function load({ force = false } = {}) {
@@ -516,9 +506,9 @@ async function load({ force = false } = {}) {
   showLoading()
   clearCache()
 
-  let releasesRaw
+  let snapshotRaw
   try {
-    releasesRaw = await fetchReleases()
+    snapshotRaw = await fetchSnapshot()
     if (generation !== loadGeneration) return
   } catch (error) {
     if (generation !== loadGeneration) return
@@ -528,10 +518,10 @@ async function load({ force = false } = {}) {
 
   let stable
   try {
-    stable = parseStableReleases(releasesRaw)
+    stable = parseSnapshot(snapshotRaw).releases
   } catch {
     if (generation !== loadGeneration) return
-    showFatalError('发布信息格式异常', 'GitHub Releases 返回的数据无法识别。下载入口已隐藏，请前往 GitHub Releases 核对。')
+    showFatalError('发布信息格式异常', '发布快照数据无法识别。下载入口已隐藏，请前往 GitHub Releases 核对。')
     return
   }
 
@@ -543,7 +533,10 @@ async function load({ force = false } = {}) {
   const latest = stable[0]
   renderHistory(stable)
 
-  if (!needsManifest) return
+  if (!needsManifest) {
+    writeCache(snapshotRaw, null)
+    return
+  }
 
   if (!findManifestAsset(latest)) {
     showManifestError(
@@ -570,12 +563,12 @@ async function load({ force = false } = {}) {
     const manifest = validateManifest(manifestRaw, latest)
     if (generation !== loadGeneration) return
     renderLatest(latest, manifest)
-    writeCache(releasesRaw, manifestRaw)
+    writeCache(snapshotRaw, manifestRaw)
   } catch (error) {
     if (generation !== loadGeneration) return
     showManifestError(
       '发布清单校验未通过',
-      `清单与 GitHub Release 不一致（${error.message}）。为避免展示错误版本，下载入口与校验信息已隐藏。`,
+      `清单与发布快照不一致（${error.message}）。为避免展示错误版本，下载入口与校验信息已隐藏。`,
     )
   }
 }

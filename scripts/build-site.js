@@ -44,16 +44,19 @@ async function main() {
   if (!mres.ok) throw new Error(`下载 ${data.MANIFEST_NAME} 失败: HTTP ${mres.status}`)
   const raw = await mres.json()
   const manifest = data.validateManifest(raw, latest)
+  const snapshot = data.buildSnapshot(releases, new Date().toISOString())
 
   fs.rmSync(out, { recursive: true, force: true })
   fs.cpSync(source, out, { recursive: true })
   fs.writeFileSync(path.join(out, data.MANIFEST_NAME), `${JSON.stringify(raw, null, 2)}\n`, 'utf8')
+  fs.writeFileSync(path.join(out, data.SNAPSHOT_NAME), `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8')
   console.log(`site built: ${out}`)
   console.log(`  latest stable: ${latest.tagName} (${latest.publishedAt})`)
   for (const [kind, a] of Object.entries(manifest.assets)) {
     console.log(`  ${kind}: ${a.name} · ${a.size} bytes · ${a.sha256.slice(0, 12)}…`)
   }
   console.log(`  manifest snapshot: ${path.join(out, data.MANIFEST_NAME)}`)
+  console.log(`  releases snapshot: ${path.join(out, data.SNAPSHOT_NAME)} (${snapshot.releases.length} stable releases)`)
 }
 
 main().catch((e) => {
