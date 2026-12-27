@@ -2,6 +2,29 @@
 
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/);版本号与 GitHub Release 的 tag 一致。
 安装版 / 绿色免安装版构建产物见 [Releases](https://github.com/sss-1012/DeepSeek-Harness-Manager/releases)。
+## [0.4.9] - 2026-12-27
+
+适配 dsh `0.4.0-rc.1`,并把上一次线上故障的两类根因纳入管理器自检与一键修复。
+
+### 新增
+
+- 🧹 **过期 `cordis.patch.yml` 覆盖检测与清理**:解析 profile 的 patch 文件,找出引用当前 dsh 安装里找不到的插件的条目(如旧版 `preset-standard` 整行覆盖引用已移除的 `@deepseek-ai/dsh-workflow-ptc` / `@deepseek-ai/dsh-tool-workflow`)。
+  可疑时运行 `dsh --profile <p> --dump-config` 判断目标条目是否仍存在:存在=会阻止启动的错误;已被上游移除=仅提示。一键修复确认后按原始行块定点删除并备份为 `cordis.patch.yml.bak-<时间戳>-stale`,其余条目与注释排版保留,随后复验。
+- 🚦 **版本闸门识别**:按与 `dsh-app-boot` 相同的规则(优先 `engines.dsh`,否则检查 `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*` peers,含 prerelease)标出 `version-gated` 插件;读取 profile 的 `compatibility.json` 精确版本豁免。被版本闸门跳过的插件以 ⚠ 提示,不算启动失败,也不会被自动放行或改 profile。
+- 🪟 **桌面端 / 共享存储兼容检查**:`workspace.json` / `schedule.json` 的存储 unit 版本升到 v3 而官方桌面端低于 `0.4.0` 时,提示会以 `version-mismatch` 拒绝加载;桌面端落后 CLI 时给出警告。管理器的兼容性面板、诊断中心、启动预检均显示;仍不改 `profiles/desktop`。
+- 诊断中心新增「插件版本/过期配置」「桌面端/共享存储」项;兼容性结果新增警告档。
+
+### 变更
+
+- `compat.checkAll()` 返回值新增 `desktop`(桌面端/存储兼容检查结果),各 profile 结果新增 `warnItems`、`patch`。
+- 一键修复顺序:先删上游已移除 bundle → 再清理过期 patch 覆盖 → 重建断链联接 → 复验。
+
+### 验证
+
+- 在 dsh `0.4.0-rc.1` 实机运行快速检查:5 个被版本闸门跳过的插件、2 条 profile 内失效 patch 目标与 1 条第三方插件内置 patch 失效均被识别,且与实际 `dsh --profile web --dump-config` 的 stderr 一致。
+- `scripts/compat-repair-test.js` 全绿(新增 5–8 组断言);`smoke.js`、`i18n-check --strict`、`check-docs --offline` 通过。
+- 未在真实 `~/.dsh/profiles/web` 上执行一键修复(仅隔离临时目录测试),留待用户在界面确认后执行。
+
 ## [0.4.8] - 2026-12-15
 
 出问题时能把「刚才到底发生了什么」一起带出来 —— **仍然没有任何上传**。

@@ -89,9 +89,23 @@ async function runDiagnostics(opts = {}) {
           : ''
         add(`compat-${p.name}`, `${t("插件解析")}: ${p.name}`, 'error',
           `${t("以下插件在当前")} dsh ${t("版本下无法解析")},${t("启动会失败")}: ${c.bad.join(', ')}(${t("可在更新面板点「插件兼容性检查」一键修复")})${hint}`)
+      } else if ((c.warnItems || []).length) {
+        const gated = (c.warnItems || []).filter((i) => i.state === 'version-gated').map((i) => i.name)
+        const stale = (c.warnItems || []).filter((i) => i.repair === 'remove-patch-entry').map((i) => i.name)
+        const parts = []
+        if (gated.length) parts.push(`${gated.length} ${t("个插件被版本闸门跳过(不满足 engines.dsh / peer 要求)")}: ${gated.join(', ')};${t("可更新插件,或按兼容性检查里的命令在终端放行精确版本")}`)
+        if (stale.length) parts.push(`${stale.length} ${t("条过期 patch 配置可清理")}: ${stale.join(', ')}`)
+        add(`compat-warn-${p.name}`, `${t("插件版本/过期配置")}: ${p.name}`, 'warn', parts.join('; '))
       }
     } catch { /* 忽略检查异常 */ }
   }
+
+  try {
+    const d = require('./compat').checkDesktopStorage()
+    if (d.problems && d.problems.length) add('desktop-storage', t("桌面端/共享存储"), 'error', d.problems.join('; '))
+    else if (d.warnings && d.warnings.length) add('desktop-storage', t("桌面端/共享存储"), 'warn', d.warnings.join('; '))
+    else if (d.storageVersion) add('desktop-storage', t("桌面端/共享存储"), 'ok', `${t("共享存储")} v${d.storageVersion},${t("桌面端")} ${d.desktop && d.desktop.version ? d.desktop.version : t("未安装")},dsh ${d.cliVersion || '?'}`)
+  } catch { /* 忽略检查异常 */ }
 
   try {
     const out = execFileSync('netstat', ['-ano'], { encoding: 'utf8', windowsHide: true, timeout: 10000 })

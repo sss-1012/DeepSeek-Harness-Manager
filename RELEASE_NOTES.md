@@ -1,3 +1,10 @@
+### v0.4.9 更新(适配 dsh 0.4.0:过期 patch 覆盖修复、版本闸门提示、桌面端/共享存储兼容)
+- 🧹 **cordis.patch.yml 过期覆盖检测与修复**:插件兼容性检查现在会解析 profile 的 `cordis.patch.yml`,找出引用了当前 dsh 安装里已不存在的插件的覆盖条目(例如 0.3.x 时期复制的 `preset-standard` 整行覆盖里引用了 0.4.0 已移除的 `dsh-workflow-ptc` / `dsh-tool-workflow`)。深度检查/自动探测会调用 `dsh --dump-config` 判断该覆盖目标是否仍存在:目标存在且插件缺失 → 会阻止启动的**错误**;目标条目已被上游移除 → 只是**提示**。一键修复在确认后从 `cordis.patch.yml` 定点移除这些条目、先备份原文件,并立即复验
+- 🚦 **版本闸门提示(适配 dsh 0.4.0)**:按 `dsh-app-boot` 的同口径检查每个插件的 `engines.dsh`(没有时才看 `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*` 的 `peerDependencies`),识别启动时会被静默跳过的插件;读取 profile 的 `compatibility.json` 精确版本豁免。这类项是警告而非启动失败,不会被"一键修复"强行放行/改 profile,详情给出更新插件或 `allow-version` 命令
+- 🪟 **官方桌面端 / 共享存储兼容检查**:读取 `workspace.json` / `schedule.json` 的存储版本并与桌面端、CLI 版本比对。存储已是 v3 而桌面端低于 0.4.0 时,提示会以 `version-mismatch` 拒绝加载工作区/会话(桌面端落后 CLI 时也给出警告);兼容性检查、诊断中心和启动预检都会显示。管理器仍然不改 `profiles/desktop`,只读检查
+- 🩺 诊断中心新增「插件版本/过期配置」与「桌面端/共享存储」检查项;兼容性面板新增 ⚠ 警告档,即使整体通过也会列出被版本闸门跳过的插件与可清理的遗留覆盖
+- 🧪 回归测试 `scripts/compat-repair-test.js` 新增:过期 patch 定点删除与备份/注释保留、`engines.dsh` 与 peer 版本闸门、精确版本豁免、桌面端/存储版本矩阵、`--dump-config` stderr 解析
+
 ### v0.4.8 更新(崩溃留证 + 问题报告;官方内置插件识别;适配 dsh 0.3.x)
 - 🩺 **崩溃留证**:主进程未捕获异常、未处理的 Promise 拒绝、渲染进程崩溃、子进程异常退出都会记进 `~/.dsh-manager/crashes/recent.json`(滚动保留最近 10 条,写入前脱敏);窗口无声消失时终于有据可查
 - 🩺 **问题报告**:诊断页新增「生成问题报告」—— 环境检查之外附上崩溃上下文与最近 200 行日志,可预览、复制、打开问题反馈页或清除异常记录

@@ -22,6 +22,7 @@ function toast(msg, type = 'info') {
   el.style.cssText = 'position:fixed;right:16px;bottom:200px;z-index:999;padding:10px 16px;border-radius:10px;background:#fff;border:1px solid #d9dee8;color:#1e293b;box-shadow:0 4px 18px rgba(15,23,42,.12);font-size:13px;max-width:460px;white-space:pre-wrap'
   if (type === 'error') { el.style.borderColor = '#dc2626'; el.style.color = '#dc2626' }
   if (type === 'ok') el.style.borderColor = '#16a34a'
+  if (type === 'warn') { el.style.borderColor = '#d97706'; el.style.color = '#b45309' }
   document.body.appendChild(el)
   setTimeout(() => el.remove(), type === 'error' ? 6000 : 3500)
 }
@@ -827,24 +828,31 @@ const COMPAT_STATE_TEXT = {
   missing: t("找不到包,需先安装该插件"),
   'load-failed': t("可解析但加载失败"),
   'loader-missing': t("全局 dsh 安装不完整(需重装 CLI)"),
+  'version-gated': t("版本要求不满足,启动时会被跳过(可更新插件或在终端放行精确版本)"),
+  'stale-patch': t("引用了找不到的插件,启动会失败(过期覆盖)"),
+  'patch-invalid': t("cordis.patch.yml 解析失败"),
+  'patch-target-missing': t("patch 目标条目已不存在(遗留配置,可清理)"),
   unknown: t("未知"),
 }
 
 // 最近一次检查结果:一键修复据此判断有没有「必须删除」的项(删除 profile 条目要先确认)
 let lastCompatAll = null
 
-// 真错误(会导致启动失败)与信息项(仅 profile 内,不影响运行)分开列
+// 真错误(会导致启动失败)、警告(被跳过/遗留配置)与信息项分开列
 function compatIssueLines(all) {
   const lines = []
   for (const p of all.profiles || []) {
     if (p.skipped) continue
     for (const it of p.items || []) {
       if (it.state === 'ok') continue
-      const mark = it.severity === 'info' ? 'ℹ' : '✘'
+      const mark = it.severity === 'info' ? 'ℹ' : it.severity === 'warn' ? '⚠' : '✘'
       lines.push(`${mark} ${p.profile} / ${it.name} [${COMPAT_STATE_TEXT[it.state] || it.state}]\n    ${it.detail || ''}${it.loadError ? `\n    ${it.loadError}` : ''}`)
     }
   }
   for (const g of (all.global && all.global.problems) || []) lines.push(`✘ ${t("全局")} dsh:${g}`)
+  for (const g of (all.global && all.global.warnings) || []) lines.push(`⚠ ${t("全局")} dsh:${g}`)
+  for (const g of (all.desktop && all.desktop.problems) || []) lines.push(`✘ ${t("桌面端/共享存储")}:${g}`)
+  for (const g of (all.desktop && all.desktop.warnings) || []) lines.push(`⚠ ${t("桌面端/共享存储")}:${g}`)
   return lines
 }
 
@@ -864,14 +872,26 @@ async function runCompatCheck(auto = false, opts = {}) {
   const skipped = (r.profiles || []).filter((p) => p.skipped)
   const bad = (r.profiles || []).filter((p) => !p.ok && !p.skipped)
   const infoCount = (r.profiles || []).reduce((n, p) => n + ((p.infoItems || []).length), 0)
+  const warnCount = (r.profiles || []).reduce((n, p) => n + ((p.warnItems || []).length), 0)
   const globalBroken = !r.global?.ok
-  const ok = !bad.length && !globalBroken
+  const desktopProblems = (r.desktop && r.desktop.problems) || []
+  const desktopWarnings = (r.desktop && r.desktop.warnings) || []
+  const desktopBroken = Boolean(r.desktop && !r.desktop.ok)
+  const ok = !bad.length && !globalBroken && !desktopBroken
+  // 即使整体 ok(只有警告),只要有可清理的过期 patch 覆盖也提供一键修复
+  let repairable = false
+  for (const p of r.profiles || []) {
+    if (p.skipped) continue
+    for (const it of p.items || []) {
+      if (it.repair === 'remove-patch-entry' || it.state === 'link-dangling' || it.state === 'retired-bundle') repairable = true
+    }
+  }
 
   // ---- 汇总 ----
-  const errItems = bad.reduce((n, p) => n + ((p.badItems || []).length), 0) + ((r.global?.problems || []).length)
+  const errItems = bad.reduce((n, p) => n + ((p.badItems || []).length), 0) + ((r.global?.problems || []).length) + desktopProblems.length
   const summary = ok
-    ? `✓ ${t("全部通过")}${infoCount ? `(${infoCount} 个插件仅在 profile 内,不影响运行)` : ''}${skipped.length ? ` · 跳过 ${skipped.map((p) => p.profile).join('、')}` : ''}`
-    : `✘ ${t("发现")} ${errItems} ${t("个会导致启动失败的问题")}${infoCount ? ` · 另有 ${infoCount} 个信息项` : ''}`
+    ? `✓ ${t("全部通过")}${warnCount || desktopWarnings.length ? ` · ${warnCount + desktopWarnings.length} ${t("条提示(被版本闸门跳过/遗留配置,见下)")}` : ''}${infoCount ? `(${infoCount} 个插件仅在 profile 内,不影响运行)` : ''}${skipped.length ? ` · 跳过 ${skipped.map((p) => p.profile).join('、')}` : ''}`
+    : `✘ ${t("发现")} ${errItems} ${t("个会导致启动失败的问题")}${warnCount || desktopWarnings.length ? ` · ${warnCount + desktopWarnings.length} ${t("条提示")}` : ''}${infoCount ? ` · 另有 ${infoCount} 个信息项` : ''}`
 
   if (box) {
     const groups = []
@@ -881,12 +901,12 @@ async function runCompatCheck(auto = false, opts = {}) {
       if (!rows.length) continue
       groups.push(`<div class="compat-group">${esc(p.profile)} <span class="muted" style="font-weight:400">(${esc(p.type || 'profile')})</span></div>` +
         rows.map((it) => {
-          const sev = it.severity === 'info' ? 'info' : 'error'
-          const icon = sev === 'info' ? 'ℹ' : '✘'
+          const sev = it.severity === 'info' ? 'info' : it.severity === 'warn' ? 'warn' : 'error'
+          const icon = sev === 'info' ? 'ℹ' : sev === 'warn' ? '⚠' : '✘'
           return `<div class="compat-item ${sev}">
             <span class="ci-icon">${icon}</span>
             <div class="ci-main">
-              <div class="ci-name">${esc(it.name)} <span class="tag ${sev === 'error' ? 'missing' : ''}">${esc(COMPAT_STATE_TEXT[it.state] || it.state)}</span></div>
+              <div class="ci-name">${esc(it.name)} <span class="tag ${sev === 'error' ? 'missing' : sev === 'warn' ? 'warn' : ''}">${esc(COMPAT_STATE_TEXT[it.state] || it.state)}</span></div>
               ${it.detail ? `<div class="ci-detail">${esc(it.detail)}</div>` : ''}
               ${it.loadError ? `<div class="ci-detail">${esc(it.loadError)}</div>` : ''}
             </div>
@@ -894,12 +914,15 @@ async function runCompatCheck(auto = false, opts = {}) {
         }).join(''))
     }
     for (const g of (r.global && r.global.problems) || []) groups.push(`<div class="compat-item error"><span class="ci-icon">✘</span><div class="ci-main"><div class="ci-name">${t("全局")} dsh</div><div class="ci-detail">${esc(g)}</div></div></div>`)
+    for (const g of (r.global && r.global.warnings) || []) groups.push(`<div class="compat-item warn"><span class="ci-icon">⚠</span><div class="ci-main"><div class="ci-name">${t("全局")} dsh</div><div class="ci-detail">${esc(g)}</div></div></div>`)
+    for (const g of desktopProblems) groups.push(`<div class="compat-item error"><span class="ci-icon">✘</span><div class="ci-main"><div class="ci-name">${t("桌面端/共享存储")}</div><div class="ci-detail">${esc(g)}</div></div></div>`)
+    for (const g of desktopWarnings) groups.push(`<div class="compat-item warn"><span class="ci-icon">⚠</span><div class="ci-main"><div class="ci-name">${t("桌面端/共享存储")}</div><div class="ci-detail">${esc(g)}</div></div></div>`)
 
     box.innerHTML = `
       <div class="compat-summary">
         <span class="muted">${esc(summary)}</span>
         <button class="btn sm ghost" id="compat-copy">${t("复制结果")}</button>
-        ${!ok ? `<button class="btn sm primary" id="compat-fix">一键修复</button>` : ''}
+        ${repairable ? `<button class="btn sm primary" id="compat-fix">一键修复</button>` : ''}
         <button class="btn sm ghost" id="compat-deep" ${deep ? 'disabled' : ''}>${deep ? '已深度检查' : '深度检查'}</button>
         ${globalBroken ? `<button class="btn sm ghost" id="compat-reinstall">强制重装 dsh CLI</button>` : ''}
         <button class="btn sm ghost" id="compat-toggle-info" hidden></button>
@@ -931,7 +954,7 @@ async function runCompatCheck(auto = false, opts = {}) {
   }
 
   if (ok) {
-    if (!auto) toast(t("插件解析检查通过 ✓"), 'ok')
+    if (!auto) toast(warnCount || desktopWarnings.length ? `${t("检查通过,但有提示")} (${warnCount + desktopWarnings.length})` : t("插件解析检查通过 ✓"), warnCount || desktopWarnings.length ? 'warn' : 'ok')
     return { ok: true }
   }
   if (auto) return { ok: false, summary }
@@ -939,25 +962,32 @@ async function runCompatCheck(auto = false, opts = {}) {
   return { ok: false, summary }
 }
 
-// 一键修复:删除上游已撤销的 bundle → 重建断链联接 → 立即复验
+// 一键修复:删除上游已撤销的 bundle / 过期 patch 覆盖 → 重建断链联接 → 立即复验
 async function doCompatFix() {
   // 删除 profile 里的 bundles 条目是不可逆动作(只留备份),先让用户确认
   const retired = []
+  const stalePatches = []
   for (const p of (lastCompatAll && lastCompatAll.profiles) || []) {
-    for (const it of p.items || []) if (it.state === 'retired-bundle') retired.push(`${p.profile} / ${it.name}`)
+    for (const it of p.items || []) {
+      if (it.state === 'retired-bundle') retired.push(`${p.profile} / ${it.name}`)
+      else if (it.repair === 'remove-patch-entry') stalePatches.push(`${p.profile} / ${it.name}`)
+    }
   }
-  if (retired.length) {
+  if (retired.length || stalePatches.length) {
+    const html = [
+      retired.length ? t("<div>以下 bundle 已随 dsh 更新被上游移除,将从 profile 的 <code>dsh.profile.bundles</code> 删除(会先备份 <code>package.json</code>):</div>") + `<pre class="update-log">${esc(retired.join('\n'))}</pre>` : '',
+      stalePatches.length ? t("<div>以下过期覆盖/遗留 patch 条目会从 profile 的 <code>cordis.patch.yml</code> 移除(会先备份原文件,其余条目与注释排版保留):</div>") + `<pre class="update-log">${esc(stalePatches.join('\n'))}</pre>` : '',
+      t("<div class=\"muted\">其余断链联接会自动重建;仅存在于 profile 内的健康插件不会被改动;被版本闸门跳过的插件不会被强行放行。</div>"),
+    ].join('')
     const yes = await modal(t("一键修复"),
-      t("<div>以下 bundle 已随 dsh 更新被上游移除,将从 profile 的 <code>dsh.profile.bundles</code> 删除(会先备份 <code>package.json</code>):</div>") +
-      `<pre class="update-log">${esc(retired.join('\n'))}</pre>` +
-      t("<div class=\"muted\">其余断链联接会自动重建;仅存在于 profile 内的健康插件不会被改动。</div>"),
+      html,
       [{ label: t("修复"), value: true, cls: 'primary' }, { label: t("取消"), value: false }])
     if (!yes) return { ok: false, cancelled: true }
   }
   const fixed = await window.dshm.compatFix()
   const okLines = []
   const failLines = []
-  const OK_STATUS = ['ok', 'linked', 'removed', 'skipped-optional']
+  const OK_STATUS = ['ok', 'linked', 'removed', 'skipped-optional', 'patch-removed', 'skipped-version-gated']
   for (const x of fixed.results || []) {
     if (x.skipped) { okLines.push(`${x.profile}: ${t("跳过")}(${x.reason || '外部 profile'})`); continue }
     for (const y of x.results || []) {

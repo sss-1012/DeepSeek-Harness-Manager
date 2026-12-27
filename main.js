@@ -626,6 +626,8 @@ function registerIpc() {
         if (it.severity === 'info') log.logInfo(line); else log.logWarn(line)
       }
     }
+    if (all.desktop && !all.desktop.ok) log.logWarn(`[${t("桌面端")}] ${(all.desktop.problems || []).join('; ')}`)
+    else if (all.desktop && (all.desktop.warnings || []).length) log.logInfo(`[${t("桌面端")}] ${all.desktop.warnings.join('; ')}`)
     return { ok: all.global.ok && all.profiles.every((p) => p.ok), ...all }
   })
   ipcMain.handle('compat:fix', async (_e, profile) => {
@@ -636,7 +638,7 @@ function registerIpc() {
       const r = await compat.repair(name, { deep: true, onLog: (l) => log.logInfo(l) })
       const line = r.skipped
         ? `[compat] ${name}: ${t("跳过")}(${r.reason})`
-        : `[compat] ${name}: ${(r.results || []).map((x) => `${x.pkg}=${x.status}${x.verify && x.verify !== 'ok' ? '(' + x.verify + ')' : ''}`).join(', ')}${(r.removed || []).length ? ` | 已删除:${r.removed.join(',')}` : ''}`
+        : `[compat] ${name}: ${(r.results || []).map((x) => `${x.pkg}=${x.status}${x.verify && x.verify !== 'ok' ? '(' + x.verify + ')' : ''}`).join(', ')}${(r.removed || []).length ? ` | 已删除:${r.removed.join(',')}` : ''}${(r.patchesRemoved || []).length ? ` | 已清理过期patch:${r.patchesRemoved.join(',')}` : ''}`
       log.logInfo(line)
       broadcast('log:line', line)
       out.push(r)
@@ -866,7 +868,7 @@ app.whenReady().then(() => {
     try {
       const all = await compat.checkAll({ deep: false })   // 快速检查:只验证解析,不逐包真实加载
       const bad = all.profiles.filter((p) => !p.ok && !p.skipped)
-      if (bad.length || !all.global.ok) {
+      if (bad.length || !all.global.ok || (all.desktop && !all.desktop.ok)) {
         log.logWarn(`${t("启动预检发现插件解析问题")}:${all.summary}`)
         broadcast('compat:issue', { summary: all.summary, bad: bad.map((p) => p.profile) })
       } else {

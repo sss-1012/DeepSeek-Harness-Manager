@@ -123,6 +123,12 @@ Node 默认不信任本机安装的拦截 CA。可选方案:
    并恢复各 profile 的 `package.json` / `cordis.patch.yml`
 3. 回滚仍不够时,手动重装指定版本:`npm install -g @deepseek-ai/dsh@<版本>`
 
+### dsh 0.4.x 升级后:会话不可用 / 桌面端打不开历史对话
+
+- **所有会话都打不开(Web)**:先打开更新面板点「插件兼容性检查」。0.4.0 移除了一些旧包,若 profile 的 `cordis.patch.yml` 仍保留整行覆盖(如 `preset-standard`)并引用它们,启动会失败。管理器会把这类「引用了找不到的插件的覆盖」标为错误;确认后点「一键修复」会先备份 `cordis.patch.yml`,再只删掉过期条目并复验。只有当 `dsh --dump-config` 报告该 patch 目标条目已不存在时,才会降级为无害遗留的警告。
+- **某个插件安静地消失**:0.4.0 起 `engines.dsh` / `@deepseek-ai/dsh*` peers 不满足的插件会在启动时被跳过(不再报错但功能没有)。兼容性检查会以 ⚠ 列出这些插件;先更新插件到兼容版本,确认风险后也可按详情里的 `dsh plugin --profile <p> allow-version … --accept-risk` 精确放行;管理器不会自动放行或改动 profile。
+- **官方桌面端打不开会话 / 工作区注册表报 `version-mismatch`**:dsh 0.4.0 会把共享存储 `~/.dsh/storages/workspace.json`、`schedule.json` 升到 v3,低于 0.4.0 的桌面端会拒绝读取。管理器会提示桌面端版本低于最低要求;请把官方桌面端更新到与 CLI 相同或更高版本(≥ 0.4.0)。管理器不会修改 `profiles/desktop`。
+
 ## 插件的启用/禁用没有生效
 
 启停状态是在**启动时注入**的,所以正在运行的 profile 仍保持旧状态。停止后重新启动即可。

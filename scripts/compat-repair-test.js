@@ -17,6 +17,7 @@
  */
 const fs = require('node:fs')
 const path = require('node:path')
+const semver = require('semver')
 
 const ROOT = path.join(__dirname, '..')
 const TMP = path.join(ROOT, '.compat-repair-test')
@@ -97,6 +98,114 @@ async function main() {
   if (globalNM) {
     check(`全局 node_modules 里没有 ${OPTIONAL} 的联接`, !fs.existsSync(path.join(globalNM, OPTIONAL)))
   }
+
+  console.log('=== 5. 过期 cordis.patch.yml 覆盖:静态识别 + 定点删除 + 保留其余内容 ===')
+  const patchProfile = 'patch'
+  const patchDir = path.join(TMP, 'profiles', patchProfile)
+  fs.mkdirSync(patchDir, { recursive: true })
+  fs.writeFileSync(path.join(patchDir, 'package.json'), JSON.stringify({
+    name: `dsh-profile-${patchProfile}`, private: true, dependencies: {},
+    dsh: { profile: { bundles: [] } },
+  }, null, 2) + '\n')
+  const patchFile = path.join(patchDir, 'cordis.patch.yml')
+  const patchText = [
+    '# keep me: unrelated override',
+    '- id: keep-entry',
+    '  name: "@deepseek-ai/dsh-definitely-missing-keep"',
+    '  config:',
+    '    enabled: true',
+    '',
+    '# stale preset override (mimics 0.4.0 regression)',
+    '- id: preset-standard',
+    '  name: "@deepseek-ai/dsh-base"',
+    '  config:',
+    '    plugins:',
+    '      - id: group',
+    '        name: cordis:group',
+    '        config:',
+    '          - id: removed-by-upstream',
+    '            name: "@deepseek-ai/dsh-workflow-ptc"',
+    '            config:',
+    '              provider: spawn',
+    '- id: after-entry',
+    '  config:',
+    '    threshold: 1',
+    '',
+  ].join('\n')
+  fs.writeFileSync(patchFile, patchText)
+  const pc = compat.checkProfilePatch(patchProfile)
+  const staleIds = (pc.entries || []).map((e) => e.id)
+  check('静态检查找出 2 条引用缺失包的覆盖(不含健康条目)', JSON.stringify(staleIds) === JSON.stringify(['keep-entry', 'preset-standard']), JSON.stringify(staleIds))
+  check('缺失的官方包名被列出', (pc.items[1] && pc.items[1].missing || []).includes('@deepseek-ai/dsh-workflow-ptc'), JSON.stringify(pc.items[1]))
+  const pr = await compat.removeStalePatchEntries(patchProfile, { entryIds: ['preset-standard'] })
+  check('按 entryId 只删指定条目', pr.ok === true && pr.removed.length === 1, JSON.stringify(pr.results))
+  const afterText = fs.readFileSync(patchFile, 'utf8')
+  check('其余条目保留', afterText.includes('id: keep-entry') && afterText.includes('id: after-entry') && !afterText.includes('preset-standard'))
+  check('保留用户注释与排版', afterText.includes('# keep me: unrelated override') && afterText.includes('    threshold: 1'))
+  check('留下 cordis.patch.yml 备份', Boolean(pr.backup) && fs.existsSync(pr.backup) && fs.readFileSync(pr.backup, 'utf8') === patchText)
+  check('改写后的 YAML 仍可解析', Array.isArray(compat.parsePatchText(afterText)))
+  const fullRepair = await compat.removeStalePatchEntries(patchProfile)
+  check('不带 entryId 时清理全部静态过期条目', fullRepair.ok === true && fullRepair.removed.length === 1 && !fs.readFileSync(patchFile, 'utf8').includes('keep-entry'), JSON.stringify(fullRepair.results))
+  const afterFull = fs.readFileSync(patchFile, 'utf8')
+  check('没有缺失引用的条目不被误删', afterFull.includes('id: after-entry') && afterFull.includes('threshold: 1'), JSON.stringify(afterFull))
+  const emptyRepair = await compat.removeStalePatchEntries(patchProfile, { entryIds: ['after-entry'] })
+  check('删到没有条目时写成空数组(而不是评论空白文件)', emptyRepair.ok === true && fs.readFileSync(patchFile, 'utf8').trim() === '[]', JSON.stringify(fs.readFileSync(patchFile, 'utf8')))
+
+  console.log('=== 6. 版本闸门(engines.dsh / dsh peer)与精确版本豁免 ===')
+  const runtime = await require('../src/dsh').version()
+  const base = semver.coerce(runtime)
+  const failRange = `<${base.major}.${base.minor}.${base.patch}-0`
+  const okRange = `>=${base.major}.${base.minor}.0-0 <${base.major}.${base.minor + 1}.0-0`
+  const gateProfile = 'gate'
+  const gateDir = path.join(TMP, 'profiles', gateProfile)
+  fs.mkdirSync(gateDir, { recursive: true })
+  fs.writeFileSync(path.join(gateDir, 'package.json'), JSON.stringify({
+    name: `dsh-profile-${gateProfile}`, private: true, dependencies: {},
+    dsh: { profile: { bundles: ['gated-old', 'gated-ok', 'gated-exempt', 'peers-old', 'engines-wins'] } },
+  }, null, 2) + '\n')
+  const writeFake = (name, manifest) => {
+    const d = path.join(TMP, 'profiles', 'node_modules', name)
+    fs.mkdirSync(d, { recursive: true })
+    fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name, version: '1.0.0', ...manifest }, null, 2))
+  }
+  writeFake('gated-old', { engines: { dsh: failRange } })
+  writeFake('gated-ok', { engines: { dsh: okRange } })
+  writeFake('gated-exempt', { engines: { dsh: failRange } })
+  writeFake('peers-old', { peerDependencies: { '@deepseek-ai/dsh-tools': failRange, 'left-pad': '^1.0.0' } })
+  writeFake('engines-wins', { engines: { dsh: okRange }, peerDependencies: { '@deepseek-ai/dsh-tools': failRange } })
+  fs.writeFileSync(path.join(gateDir, 'compatibility.json'), JSON.stringify({ 'gated-exempt@1.0.0': [runtime] }, null, 2))
+  const gateCheck = await compat.checkBundles(gateProfile, { deep: false })
+  const gatedNames = (gateCheck.warnItems || []).map((i) => i.name)
+  check('engines.dsh 不满足 → version-gated 警告', gatedNames.includes('gated-old'), JSON.stringify(gatedNames))
+  check('dsh-* peer 不满足 → version-gated 警告', gatedNames.includes('peers-old'), JSON.stringify(gatedNames))
+  check('满足范围的不报', !gatedNames.includes('gated-ok') && !gatedNames.includes('engines-wins'), JSON.stringify(gatedNames))
+  check('精确版本豁免后不报', !gatedNames.includes('gated-exempt'), JSON.stringify(gatedNames))
+  check('版本闸门只算警告,不算启动失败', gateCheck.ok === true)
+  check('修复跳过 version-gated 而不改 profile', (await compat.fixBundles(gateProfile, { deep: false })).results.some((r) => r.pkg === 'gated-old' && r.status === 'skipped-version-gated'))
+
+  console.log('=== 7. 桌面端 / 共享存储版本不匹配 ===')
+  const storageHome = path.join(TMP, 'storage-home')
+  fs.mkdirSync(path.join(storageHome, 'storages'), { recursive: true })
+  fs.writeFileSync(path.join(storageHome, 'storages', 'workspace.json'), JSON.stringify({ unit: { name: 'workspace', version: 3 } }))
+  fs.writeFileSync(path.join(storageHome, 'storages', 'schedule.json'), JSON.stringify({ unit: { name: 'schedule', version: 3 } }))
+  const oldDesktop = compat.checkDesktopStorage({ home: storageHome, cliVersion: '0.4.0-rc.1', desktopInfo: { installed: true, version: '0.2.2-rc.5', running: false } })
+  check('v3 存储 + 旧桌面端 → 判为不兼容', oldDesktop.ok === false && oldDesktop.problems.join(' ').includes('version-mismatch'), JSON.stringify(oldDesktop))
+  const newDesktop = compat.checkDesktopStorage({ home: storageHome, cliVersion: '0.4.0-rc.1', desktopInfo: { installed: true, version: '0.4.0-rc.1', running: true } })
+  check('v3 存储 + 0.4.0-rc.1 → 通过', newDesktop.ok === true && newDesktop.warnings.length === 0, JSON.stringify(newDesktop))
+  const lagDesktop = compat.checkDesktopStorage({ home: storageHome, cliVersion: '0.4.0-rc.1', desktopInfo: { installed: true, version: '0.4.0-alpha.1', running: false } })
+  check('满足 ≥0.4.0-0 但落后 CLI → 仅警告', lagDesktop.ok === true && lagDesktop.warnings.length === 1, JSON.stringify(lagDesktop))
+
+  console.log('=== 8. 解析 dump-config stderr:区分 profile 与第三方 patch ===')
+  const dump = compat.parseDumpConfig([
+    'dsh: skipping profile bundle "gated-old": Error: Plugin gated-old@1.0.0 is incompatible with dsh 0.4.0-rc.1: requirements {"engines.dsh":"<0.4.0-0"}.',
+    `dsh: [${path.join(gateDir, 'cordis.patch.yml')}] patch: entry "vision-router" not found`,
+    'dsh: [dsh-gitbash-shell] patch: entry "better-sidebar" not found',
+    'dsh: [C:\\Users\\x\\.dsh\\profiles\\other\\cordis.patch.yml] patch: entry "nope" not found',
+  ].join('\n'), gateDir)
+  check('识别被版本闸门跳过的 bundle', dump.skipped.length === 1 && dump.skipped[0].name === 'gated-old', JSON.stringify(dump.skipped))
+  const localTargets = dump.patchTargets.filter((p) => p.local).map((p) => p.entryId)
+  check('只把 profile 自己的 patch 目标缺失标为可修', JSON.stringify(localTargets) === JSON.stringify(['vision-router']), JSON.stringify(dump.patchTargets))
+  check('第三方插件 patch 不算本地可修', dump.patchTargets.some((p) => p.entryId === 'better-sidebar' && p.local === false))
 
   fs.rmSync(TMP, { recursive: true, force: true })
   console.log(failures ? `\nFAILED: ${failures} 项` : '\nALL COMPAT REPAIR TESTS PASSED')

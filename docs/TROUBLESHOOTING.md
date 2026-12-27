@@ -125,6 +125,12 @@ Node does not trust a locally installed interception CA by default. Options:
 2. Roll back if needed: the update panel lists the automatic backups (version and profile configuration). *Roll back to this version* reinstalls the recorded version and restores the profiles' `package.json` / `cordis.patch.yml`.
 3. If a rollback is not enough, reinstall a specific version manually: `npm install -g @deepseek-ai/dsh@<version>`.
 
+### After upgrading to dsh 0.4.x: sessions don't load / the desktop app can't open history
+
+- **No session opens (web)**: open the update panel and run **Plugin compatibility**. Version 0.4.0 removed some packages; if the profile's `cordis.patch.yml` still contains a whole-entry override (such as `preset-standard`) that references them, startup fails. The manager reports such overrides that reference unfindable plugins as errors; after confirmation, **One-click repair** backs up `cordis.patch.yml`, removes only the stale entries and re-verifies. Only when `dsh --dump-config` reports that the patch target entry no longer exists is it downgraded to a harmless-leftover warning.
+- **A plugin silently disappeared**: since 0.4.0, plugins whose `engines.dsh` / `@deepseek-ai/dsh*` peers are unmet are skipped at startup (no error, but the feature is gone). The compatibility check lists them with ⚠. Update the plugin to a compatible release, or after accepting the risk, grant the exact-version exemption with the `dsh plugin --profile <p> allow-version … --accept-risk` command shown in the detail; the manager never auto-grants it or edits the profile.
+- **The official desktop app shows `version-mismatch` / no workspaces**: dsh 0.4.0 upgrades the shared storage `~/.dsh/storages/workspace.json` and `schedule.json` to v3, which desktop apps older than 0.4.0 refuse to read. The manager warns when the desktop version is below the minimum; update the desktop app to the same or a newer version than the CLI (≥ 0.4.0). The manager does not modify `profiles/desktop`.
+
 ## Plugin enable/disable does not take effect
 
 Enable/disable state is injected at launch time, so a running profile keeps its old state. Stop and start the profile again. State lives in `~/.dsh-manager/plugins/<profile>/overrides/state.yml`.

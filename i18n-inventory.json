@@ -1,11 +1,11 @@
 {
   "stats": {
     "files": {
-      "renderer/app.js": 208,
+      "renderer/app.js": 213,
       "renderer/index.html": 80,
       "main.js": 40,
-      "src/compat.js": 16,
-      "src/diagnose.js": 26,
+      "src/compat.js": 22,
+      "src/diagnose.js": 29,
       "src/status.js": 4,
       "src/update.js": 43,
       "src/tray.js": 9,
@@ -20,7 +20,7 @@
       "src/selfupdate.js": 2,
       "src/plugins/index.js": 2
     },
-    "unique": 396
+    "unique": 408
   },
   "items": [
     {
@@ -150,1281 +150,1316 @@
       "occurrences": 1
     },
     {
-      "line": 673,
+      "line": 675,
       "kind": "literal",
       "text": "未找到官方桌面端可执行文件",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 708,
+      "line": 710,
       "kind": "literal",
       "text": "已更新 API Key",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 708,
+      "line": 710,
       "kind": "literal",
       "text": "已清除 API Key",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 718,
+      "line": 720,
       "kind": "literal",
       "text": "一键安装 dsh",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 719,
+      "line": 721,
       "kind": "literal",
       "text": "正在安装 dsh",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 722,
+      "line": 724,
       "kind": "literal",
       "text": "一键安装 Node.js",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 726,
+      "line": 728,
       "kind": "literal",
       "text": "一键安装 npm",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 733,
+      "line": 735,
       "kind": "literal",
       "text": "正在更新 dsh",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 738,
+      "line": 740,
       "kind": "literal",
       "text": "卸载 dsh",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 739,
+      "line": 741,
       "kind": "literal",
       "text": "正在卸载 dsh",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 744,
+      "line": 746,
       "kind": "literal",
       "text": "卸载 pnpm",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 750,
+      "line": 752,
       "kind": "literal",
       "text": "卸载 Node.js",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 905,
+      "line": 907,
       "kind": "literal",
       "text": "退出管理器(没有运行中的 harness)",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 914,
+      "line": 916,
       "kind": "literal",
       "text": "退出管理器",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 916,
+      "line": 918,
       "kind": "literal",
       "text": "是否同时关闭它们?\\n\\n· 只退出管理器:dsh 继续运行,正在使用的界面(如 3080)不受影响。\\n· 退出并关闭 dsh:这些进程会被停止,相关会话断开。",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 917,
+      "line": 919,
       "kind": "literal",
       "text": "只退出管理器",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 917,
+      "line": 919,
       "kind": "literal",
       "text": "退出并关闭 dsh",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 925,
+      "line": 927,
       "kind": "literal",
       "text": "退出管理器:同时停止 harness",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 928,
+      "line": 930,
       "kind": "literal",
       "text": "退出管理器(保留正在运行的 harness)",
       "file": "main.js",
       "occurrences": 1
     },
     {
-      "line": 228,
+      "line": 229,
       "kind": "literal",
       "text": "下载并安装",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 241,
+      "line": 242,
       "kind": "literal",
       "text": "管理器已是最新版本",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 258,
+      "line": 259,
       "kind": "literal",
       "text": "正在下载…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 264,
+      "line": 265,
       "kind": "literal",
       "text": "下载完成",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 266,
+      "line": 267,
       "kind": "literal",
       "text": "便携版不会自动覆盖当前安装,会在下载目录里打开。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 267,
+      "line": 268,
       "kind": "literal",
       "text": "点击「立即安装」后管理器会退出,并运行安装程序完成替换(默认不停止 harness)。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 268,
+      "line": 269,
       "kind": "literal",
       "text": "打开文件",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 268,
+      "line": 269,
       "kind": "literal",
       "text": "立即安装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 268,
+      "line": 269,
       "kind": "literal",
       "text": "稍后",
       "file": "renderer/app.js",
       "occurrences": 5
     },
     {
-      "line": 274,
+      "line": 275,
       "kind": "literal",
       "text": "安装程序已启动,管理器即将退出…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 469,
+      "line": 470,
       "kind": "literal",
       "text": "已请求取消…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 469,
+      "line": 470,
       "kind": "literal",
       "text": "没有可取消的任务",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 487,
+      "line": 488,
       "kind": "literal",
       "text": "强制重装 dsh CLI",
       "file": "renderer/app.js",
       "occurrences": 3
     },
     {
-      "line": 488,
+      "line": 489,
       "kind": "literal",
       "text": "将执行 <code>npm install -g @deepseek-ai/dsh@latest --force</code>。<br>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 489,
+      "line": 490,
       "kind": "literal",
       "text": "适用于:npm 更新被 EBUSY 打断、安装树处于半更新状态、或插件兼容性检查报「全局 dsh 安装不完整」。<br>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 490,
+      "line": 491,
       "kind": "literal",
       "text": "预检会先确认没有 dsh 进程在占用文件。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 491,
+      "line": 492,
       "kind": "literal",
       "text": "开始重装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 491,
+      "line": 492,
       "kind": "literal",
       "text": "取消",
       "file": "renderer/app.js",
       "occurrences": 27
     },
     {
-      "line": 536,
+      "line": 537,
       "kind": "literal",
       "text": "以软件渲染重启",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 536,
+      "line": 537,
       "kind": "literal",
       "text": "将关闭硬件加速(GPU)并重启管理器。<br>正在运行的 harness 与 3080 上的会话不受影响。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 537,
+      "line": 538,
       "kind": "literal",
       "text": "重启",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 588,
+      "line": 589,
       "kind": "literal",
       "text": "\\n      <div class=\"card-head\"><h4>🖥 DSH 环境</h4></div>\\n      <div id=\"env-rows\"></div>\\n      <div id=\"env-actions\"></div>\\n    ",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 600,
+      "line": 601,
       "kind": "literal",
       "text": "已打开官方桌面端",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 605,
+      "line": 606,
       "kind": "literal",
       "text": "启动 web profile",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 605,
+      "line": 606,
       "kind": "literal",
       "text": "将启动 dsh web 服务(http://127.0.0.1:3080)。<br>⚠ 注意:web profile 就是当前浏览器正在使用的 DSH GUI 服务。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 606,
+      "line": 607,
       "kind": "literal",
       "text": "启动",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 610,
+      "line": 611,
       "kind": "literal",
       "text": "正在启动…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 615,
+      "line": 616,
       "kind": "literal",
       "text": "停止 harness",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 616,
+      "line": 617,
       "kind": "literal",
       "text": "停止 web 会关闭当前浏览器正在使用的 DSH GUI 服务(3080 端口)。确定停止?",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 618,
+      "line": 619,
       "kind": "literal",
       "text": "停止",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 622,
+      "line": 623,
       "kind": "literal",
       "text": "已停止",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 635,
+      "line": 636,
       "kind": "literal",
       "text": "<div class=\"env-row\"><span class=\"k\">环境检测</span><span class=\"v muted\">检测中…</span><span class=\"acts\"></span></div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 648,
+      "line": 649,
       "kind": "literal",
       "text": "(随 Node.js 安装)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 648,
+      "line": 649,
       "kind": "literal",
       "text": "(需先安装 Node.js)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 656,
+      "line": 657,
       "kind": "literal",
       "text": "一键安装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 657,
+      "line": 658,
       "kind": "literal",
       "text": "更新",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 658,
+      "line": 659,
       "kind": "literal",
       "text": "卸载",
       "file": "renderer/app.js",
       "occurrences": 5
     },
     {
-      "line": 660,
+      "line": 661,
       "kind": "literal",
       "text": "已安装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 669,
+      "line": 670,
       "kind": "literal",
       "text": "<button class=\"btn\" data-env=\"checkupdate\">检查更新</button>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 670,
+      "line": 671,
       "kind": "literal",
       "text": "<span class=\"muted\">环境未就绪,请先安装缺失项</span>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 679,
+      "line": 680,
       "kind": "literal",
       "text": "已是最新版本",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 684,
+      "line": 685,
       "kind": "literal",
       "text": "卸载确认",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 691,
+      "line": 692,
       "kind": "literal",
       "text": "已卸载",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 694,
+      "line": 695,
       "kind": "literal",
       "text": "正在更新 dsh…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 700,
+      "line": 701,
       "kind": "literal",
       "text": "已取消",
       "file": "renderer/app.js",
       "occurrences": 6
     },
     {
-      "line": 701,
+      "line": 702,
       "kind": "literal",
       "text": "完成",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 704,
+      "line": 705,
       "kind": "literal",
       "text": "网络连接失败",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 704,
+      "line": 705,
       "kind": "literal",
       "text": "连接 npm 官方源失败或超时。<br>可以改用国内镜像(npmmirror)重试。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 705,
+      "line": 706,
       "kind": "literal",
       "text": "改用镜像重试",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 715,
+      "line": 716,
       "kind": "literal",
       "text": "完成(已使用镜像)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 730,
+      "line": 731,
       "kind": "literal",
       "text": "配置启动项",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 739,
+      "line": 740,
       "kind": "literal",
       "text": "保存",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 805,
+      "line": 806,
       "kind": "literal",
       "text": "准备开始…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 818,
+      "line": 819,
       "kind": "literal",
       "text": "正常",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 819,
+      "line": 820,
       "kind": "literal",
       "text": "仅存在于 profile 内(dsh 0.2.x/0.3.x 可直接解析,无需处理)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 820,
+      "line": 821,
       "kind": "literal",
       "text": "全局联接已断链,需重建",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 821,
+      "line": 822,
       "kind": "literal",
       "text": "上游已移除该 bundle,需从 profile 删除",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 822,
+      "line": 823,
       "kind": "literal",
       "text": "找不到包,需先安装该插件",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 823,
+      "line": 824,
       "kind": "literal",
       "text": "可解析但加载失败",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 824,
+      "line": 825,
       "kind": "literal",
       "text": "全局 dsh 安装不完整(需重装 CLI)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 825,
+      "line": 826,
+      "kind": "literal",
+      "text": "版本要求不满足,启动时会被跳过(可更新插件或在终端放行精确版本)",
+      "file": "renderer/app.js",
+      "occurrences": 1
+    },
+    {
+      "line": 827,
+      "kind": "literal",
+      "text": "引用了找不到的插件,启动会失败(过期覆盖)",
+      "file": "renderer/app.js",
+      "occurrences": 1
+    },
+    {
+      "line": 828,
+      "kind": "literal",
+      "text": "cordis.patch.yml 解析失败",
+      "file": "renderer/app.js",
+      "occurrences": 1
+    },
+    {
+      "line": 829,
+      "kind": "literal",
+      "text": "patch 目标条目已不存在(遗留配置,可清理)",
+      "file": "renderer/app.js",
+      "occurrences": 1
+    },
+    {
+      "line": 830,
       "kind": "literal",
       "text": "未知",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 907,
+      "line": 930,
       "kind": "literal",
       "text": "结果已复制到剪贴板",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 908,
+      "line": 931,
       "kind": "literal",
       "text": "检查结果",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 908,
+      "line": 931,
       "kind": "literal",
       "text": "关闭",
       "file": "renderer/app.js",
       "occurrences": 3
     },
     {
-      "line": 916,
+      "line": 939,
       "kind": "literal",
       "text": "将执行 <code>npm install -g @deepseek-ai/dsh@latest</code> 修复安装树。<br>运行中的 harness 会阻塞 npm(EBUSY),需先停。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 917,
+      "line": 940,
       "kind": "literal",
       "text": "重装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 929,
+      "line": 952,
       "kind": "literal",
       "text": "插件解析检查通过 ✓",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 945,
-      "kind": "literal",
-      "text": "一键修复",
-      "file": "renderer/app.js",
-      "occurrences": 2
-    },
-    {
-      "line": 946,
+      "line": 973,
       "kind": "literal",
       "text": "<div>以下 bundle 已随 dsh 更新被上游移除,将从 profile 的 <code>dsh.profile.bundles</code> 删除(会先备份 <code>package.json</code>):</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 948,
+      "line": 974,
       "kind": "literal",
-      "text": "<div class=\"muted\">其余断链联接会自动重建;仅存在于 profile 内的健康插件不会被改动。</div>",
+      "text": "<div>以下过期覆盖/遗留 patch 条目会从 profile 的 <code>cordis.patch.yml</code> 移除(会先备份原文件,其余条目与注释排版保留):</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 949,
+      "line": 975,
+      "kind": "literal",
+      "text": "<div class=\"muted\">其余断链联接会自动重建;仅存在于 profile 内的健康插件不会被改动;被版本闸门跳过的插件不会被强行放行。</div>",
+      "file": "renderer/app.js",
+      "occurrences": 1
+    },
+    {
+      "line": 977,
+      "kind": "literal",
+      "text": "一键修复",
+      "file": "renderer/app.js",
+      "occurrences": 2
+    },
+    {
+      "line": 979,
       "kind": "literal",
       "text": "修复",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 966,
+      "line": 996,
       "kind": "literal",
       "text": "仍有未通过项",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 966,
+      "line": 996,
       "kind": "literal",
       "text": "知道了",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 980,
+      "line": 1010,
       "kind": "literal",
       "text": "检查中…",
       "file": "renderer/app.js",
       "occurrences": 4
     },
     {
-      "line": 986,
+      "line": 1016,
       "kind": "literal",
       "text": "检查更新",
       "file": "renderer/app.js",
       "occurrences": 3
     },
     {
-      "line": 1016,
+      "line": 1046,
       "kind": "literal",
       "text": "最新版(latest)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1046,
+      "line": 1076,
       "kind": "literal",
       "text": "正在获取版本列表…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1062,
+      "line": 1092,
       "kind": "literal",
       "text": "当前",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1075,
+      "line": 1105,
       "kind": "literal",
       "text": "未知时间",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1086,
+      "line": 1116,
       "kind": "literal",
       "text": "关闭(不自动删除)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1090,
+      "line": 1120,
       "kind": "literal",
       "text": "<div class=\"empty-state\">暂无备份<br><span style=\"font-size:11.5px\">每次更新/回滚前会自动创建一份</span></div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1107,
+      "line": 1137,
       "kind": "literal",
       "text": "自动清理当前为关闭,未删除任何备份",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1107,
+      "line": 1137,
       "kind": "literal",
       "text": "没有超过保留期的备份",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1112,
+      "line": 1142,
       "kind": "literal",
       "text": "清空全部备份",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1113,
+      "line": 1143,
       "kind": "literal",
       "text": "全部删除",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1123,
+      "line": 1153,
       "kind": "literal",
       "text": "删除备份",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1124,
+      "line": 1154,
       "kind": "literal",
       "text": "删除",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1128,
+      "line": 1158,
       "kind": "literal",
       "text": "已删除该备份",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1134,
+      "line": 1164,
       "kind": "literal",
       "text": "回滚确认",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1135,
+      "line": 1165,
       "kind": "literal",
       "text": "回滚同样会被运行中的 dsh 进程阻塞(npm EBUSY),因此会先做进程预检;官方桌面端独占的 profile 永远不会被写入。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1136,
+      "line": 1166,
       "kind": "literal",
       "text": "预检并回滚",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1141,
+      "line": 1171,
       "kind": "literal",
       "text": "检测到 dsh 正在运行",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1143,
+      "line": 1173,
       "kind": "literal",
       "text": "停止并回滚",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1151,
+      "line": 1181,
       "kind": "literal",
       "text": "回滚结果",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1169,
+      "line": 1199,
       "kind": "literal",
       "text": "点「全部停止并继续」会先停止<b>管理器托管的 profile</b>;<b>官方桌面端与外部 CLI 进程需要你手动关闭</b>(管理器不强杀)。<br>更新前会自动备份当前版本与各 profile 配置,失败可回滚。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1170,
+      "line": 1200,
       "kind": "literal",
       "text": "全部停止并继续",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1174,
+      "line": 1204,
       "kind": "literal",
       "text": "更新 dsh",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1176,
+      "line": 1206,
       "kind": "literal",
       "text": "更新前会自动备份当前版本与各 profile 配置,失败可回滚。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1177,
+      "line": 1207,
       "kind": "literal",
       "text": "开始更新",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1184,
+      "line": 1214,
       "kind": "literal",
       "text": "正在更新到最新版…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1188,
+      "line": 1218,
       "kind": "literal",
       "text": "已阻止更新:还有 dsh 进程在运行",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1197,
+      "line": 1227,
       "kind": "literal",
       "text": "更新失败",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1203,
+      "line": 1233,
       "kind": "literal",
       "text": "该版本装不上",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1205,
+      "line": 1235,
       "kind": "literal",
       "text": "<div class=\"row\" style=\"margin-top:10px\"><span class=\"muted\">目标版本:</span>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1207,
+      "line": 1237,
       "kind": "literal",
       "text": "用该版本重试",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1224,
+      "line": 1254,
       "kind": "literal",
       "text": "建议强制重装 dsh CLI",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1226,
+      "line": 1256,
       "kind": "literal",
       "text": "强制重装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1235,
+      "line": 1265,
       "kind": "literal",
       "text": "更新后自检发现问题",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1283,
+      "line": 1313,
       "kind": "literal",
       "text": "该 profile 由官方桌面端独占,不能安装插件",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1287,
+      "line": 1317,
       "kind": "literal",
       "text": "未安装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1296,
+      "line": 1326,
       "kind": "literal",
       "text": "安装删除会话插件",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1298,
+      "line": 1328,
       "kind": "literal",
       "text": "安装后需要<b>重启该 profile</b> 才会在 DSH 界面出现入口。<br>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1299,
+      "line": 1329,
       "kind": "literal",
       "text": "<span class=\"muted\">这是社区插件(独立开源项目),删除链路包含会话日志、投影缓存与工作区记账。</span>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1300,
+      "line": 1330,
       "kind": "literal",
       "text": "安装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1302,
+      "line": 1332,
       "kind": "literal",
       "text": "正在安装…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1305,
+      "line": 1335,
       "kind": "literal",
       "text": "安装完成,重启该 profile 后生效",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1312,
+      "line": 1342,
       "kind": "literal",
       "text": "卸载删除会话插件",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1317,
+      "line": 1347,
       "kind": "literal",
       "text": "已卸载(重启该 profile 后生效)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1336,
+      "line": 1366,
       "kind": "literal",
       "text": "<div class=\"muted\">没有可用的 profile</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1401,
+      "line": 1431,
       "kind": "literal",
       "text": "已保存(重启 profile 后生效)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1401,
+      "line": 1431,
       "kind": "literal",
       "text": "已生效",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1408,
+      "line": 1438,
       "kind": "literal",
       "text": "更新完成",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1422,
+      "line": 1452,
       "kind": "literal",
       "text": "插件详情",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1423,
+      "line": 1453,
       "kind": "literal",
       "text": "打开",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1427,
+      "line": 1457,
       "kind": "literal",
       "text": "未找到该插件的 GitHub/npm 详情页(本地或私有包)",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1433,
+      "line": 1463,
       "kind": "literal",
       "text": "卸载插件",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1466,
+      "line": 1496,
       "kind": "literal",
       "text": "<div class=\"muted\">搜索中…</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1472,
+      "line": 1502,
       "kind": "literal",
       "text": "<div class=\"row\" style=\"margin-top:6px\"><button class=\"btn sm\" id=\"btn-gh-insecure\">开启「跳过证书校验」并重试</button><span class=\"muted\">适用于代理/证书拦截网络</span></div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1475,
+      "line": 1505,
       "kind": "literal",
       "text": "已开启 GitHub 跳过证书校验,重新搜索…",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1492,
+      "line": 1522,
       "kind": "literal",
       "text": "<div class=\"muted\">没有结果,换个关键词试试</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1533,
+      "line": 1563,
       "kind": "literal",
       "text": "请先选择目标 profile",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1538,
+      "line": 1568,
       "kind": "literal",
       "text": "<div class=\"muted\">未检测到插件类依赖</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1539,
+      "line": 1569,
       "kind": "literal",
       "text": "确认安装",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1540,
+      "line": 1570,
       "kind": "literal",
       "text": "安装(含依赖)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1540,
+      "line": 1570,
       "kind": "literal",
       "text": "仅安装本体",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1545,
+      "line": 1575,
       "kind": "literal",
       "text": "安装完成",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1556,
+      "line": 1586,
       "kind": "literal",
       "text": "收紧密钥文件权限",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1557,
+      "line": 1587,
       "kind": "literal",
       "text": "将对以下文件断开权限继承,并只允许 <b>当前用户 / SYSTEM / Administrators</b> 访问:<br>· DSH 凭据文件 <span class=\"muted\">~/.dsh/.credentials.yaml</span><br>· 管理器配置 <span class=\"muted\">~/.dsh-manager/config.json</span><br><br>继续?",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1558,
+      "line": 1588,
       "kind": "literal",
       "text": "收紧权限",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1568,
+      "line": 1598,
       "kind": "literal",
       "text": "还没有可复制的报告,先点「开始诊断」",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1569,
+      "line": 1599,
       "kind": "literal",
       "text": "报告已复制到剪贴板",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1570,
+      "line": 1600,
       "kind": "literal",
       "text": "问题报告",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1574,
+      "line": 1604,
       "kind": "literal",
       "text": "清除异常记录",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1575,
+      "line": 1605,
       "kind": "literal",
       "text": "将删除本机保存的崩溃上下文(已生成的报告文件不受影响)。继续?",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1576,
+      "line": 1606,
       "kind": "literal",
       "text": "清除",
       "file": "renderer/app.js",
       "occurrences": 2
     },
     {
-      "line": 1582,
+      "line": 1612,
       "kind": "literal",
       "text": "异常记录已清除",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1593,
+      "line": 1623,
       "kind": "literal",
       "text": "<div class=\"muted\">诊断中…</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1612,
+      "line": 1642,
       "kind": "literal",
       "text": "报告未能写入磁盘,内容见下方预览(可直接复制)。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1629,
+      "line": 1659,
       "kind": "literal",
       "text": "已脱敏:未发现令牌、邮箱或个人信息残留。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1634,
+      "line": 1664,
       "kind": "literal",
       "text": "本机没有异常记录",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1657,
+      "line": 1687,
       "kind": "literal",
       "text": "刚记录到一次异常,可在诊断页生成问题报告",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1689,
+      "line": 1719,
       "kind": "literal",
       "text": "Key 已加密保存",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1689,
+      "line": 1719,
       "kind": "literal",
       "text": "已清除",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1692,
+      "line": 1722,
       "kind": "literal",
       "text": "已清除 Key",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1695,
+      "line": 1725,
       "kind": "literal",
       "text": "已从 DSH 凭据导入",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1703,
+      "line": 1733,
       "kind": "literal",
       "text": "<div class=\"muted\">查询中…</div>",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1725,
+      "line": 1755,
       "kind": "literal",
       "text": "设置",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1803,
+      "line": 1833,
       "kind": "literal",
       "text": "窗口尺寸已重置",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1805,
+      "line": 1835,
       "kind": "literal",
       "text": "界面已重新加载",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1808,
+      "line": 1838,
       "kind": "literal",
       "text": "将关闭硬件加速并重启管理器(运行中的 harness 不受影响)。",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1826,
+      "line": 1856,
       "kind": "literal",
       "text": "默认(硬件加速)",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1861,
+      "line": 1891,
       "kind": "literal",
       "text": "设置已保存",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1876,
+      "line": 1906,
       "kind": "literal",
       "text": "展开",
       "file": "renderer/app.js",
       "occurrences": 1
     },
     {
-      "line": 1876,
+      "line": 1906,
       "kind": "literal",
       "text": "收起",
       "file": "renderer/app.js",
@@ -1900,114 +1935,156 @@
       "occurrences": 1
     },
     {
-      "line": 106,
+      "line": 43,
+      "kind": "literal",
+      "text": "顶层不是数组",
+      "file": "src/compat.js",
+      "occurrences": 1
+    },
+    {
+      "line": 280,
+      "kind": "literal",
+      "text": "无法安全定位顶层条目(文件不是块状列表)",
+      "file": "src/compat.js",
+      "occurrences": 1
+    },
+    {
+      "line": 306,
+      "kind": "literal",
+      "text": "已移除过期覆盖条目(原文件已备份),重启该 profile 后生效",
+      "file": "src/compat.js",
+      "occurrences": 1
+    },
+    {
+      "line": 306,
+      "kind": "literal",
+      "text": "改写后条目仍在",
+      "file": "src/compat.js",
+      "occurrences": 1
+    },
+    {
+      "line": 445,
       "kind": "literal",
       "text": "未找到 loader,跳过加载探测",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 129,
+      "line": 468,
       "kind": "literal",
       "text": "未找到 dsh 的 cordis-plugin-loader(全局 dsh 安装可能损坏)",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 153,
+      "line": 492,
       "kind": "literal",
       "text": "从 loader 可解析",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 183,
+      "line": 533,
       "kind": "literal",
       "text": "profile 与全局目录都找不到这个包,需要先安装该插件",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 204,
+      "line": 554,
       "kind": "literal",
       "text": "(未能联网核对 registry;确认「上游已移除」请在有网环境下重试)",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 215,
+      "line": 575,
       "kind": "literal",
       "text": "官方桌面端独占,跳过检查",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 251,
+      "line": 653,
       "kind": "literal",
       "text": "未找到全局 @deepseek-ai/dsh 安装目录",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 252,
+      "line": 654,
       "kind": "literal",
       "text": "缺少 cordis-plugin-loader(loader)",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 265,
+      "line": 667,
       "kind": "literal",
       "text": "安装树内文件时间差异常(上次更新可能被中途打断,建议重装 dsh CLI)",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 282,
+      "line": 684,
       "kind": "literal",
       "text": "未找到全局 node_modules",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 286,
+      "line": 688,
       "kind": "literal",
       "text": "无需修复",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 291,
+      "line": 699,
       "kind": "literal",
       "text": "仅在 profile 内,dsh 0.2.x/0.3.x 可直接解析,无需修复",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 307,
+      "line": 715,
       "kind": "literal",
       "text": "没有可用的联接目标",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 407,
+      "line": 815,
       "kind": "literal",
       "text": "已从 dsh.profile.bundles 删除,重启该 profile 后生效",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 407,
+      "line": 815,
       "kind": "literal",
       "text": "仍留在 bundles 里",
       "file": "src/compat.js",
       "occurrences": 1
     },
     {
-      "line": 430,
+      "line": 854,
       "kind": "literal",
       "text": "所有 profile 插件解析正常",
+      "file": "src/compat.js",
+      "occurrences": 1
+    },
+    {
+      "line": 906,
+      "kind": "literal",
+      "text": "共享存储已是 v{0}，桌面端 {1} 低于最低要求 {2}，会以 version-mismatch 拒绝加载工作区/会话；请将官方桌面端更新到 ≥ {2}(当前 CLI 版本 {3})",
+      "file": "src/compat.js",
+      "occurrences": 1
+    },
+    {
+      "line": 908,
+      "kind": "literal",
+      "text": "官方桌面端 {0} 落后于 dsh CLI {1}；若 CLI 已升级共享存储，旧桌面端会拒绝读取。建议把桌面端一并更新到 {1}。",
       "file": "src/compat.js",
       "occurrences": 1
     },
@@ -2047,126 +2124,133 @@
       "occurrences": 1
     },
     {
-      "line": 101,
+      "line": 105,
+      "kind": "literal",
+      "text": "桌面端/共享存储",
+      "file": "src/diagnose.js",
+      "occurrences": 3
+    },
+    {
+      "line": 115,
       "kind": "literal",
       "text": "端口 3080",
       "file": "src/diagnose.js",
       "occurrences": 3
     },
     {
-      "line": 103,
+      "line": 117,
       "kind": "literal",
       "text": "web 服务未在运行(端口空闲)",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 106,
+      "line": 120,
       "kind": "literal",
       "text": "无法检查端口",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 112,
+      "line": 126,
       "kind": "literal",
       "text": "已配置(余额功能可用)",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 113,
+      "line": 127,
       "kind": "literal",
       "text": "已加密存储(需在管理器应用内运行才能解密验证)",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 114,
+      "line": 128,
       "kind": "literal",
       "text": "⚠ 以明文存储(建议在余额页重新保存以迁移为加密存储)",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 115,
+      "line": 129,
       "kind": "literal",
       "text": "未配置(余额功能不可用,可在设置中配置)",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 117,
+      "line": 131,
       "kind": "literal",
       "text": "密钥存储加密",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 118,
+      "line": 132,
       "kind": "literal",
       "text": "系统凭据加密(safeStorage/DPAPI)",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 118,
+      "line": 132,
       "kind": "literal",
       "text": "⚠ 明文降级存储(仅测试模式),存在泄露风险",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 118,
+      "line": 132,
       "kind": "literal",
       "text": "未保存密钥",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 124,
+      "line": 138,
       "kind": "literal",
       "text": "密钥安全审计",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 150,
+      "line": 164,
       "kind": "literal",
       "text": "## 崩溃上下文",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 172,
+      "line": 186,
       "kind": "literal",
       "text": "## 日志尾部(最近 200 行)",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 183,
+      "line": 197,
       "kind": "literal",
       "text": "# DeepSeek Harness 诊断报告",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 186,
+      "line": 200,
       "kind": "literal",
       "text": "## 检查结果",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 192,
+      "line": 206,
       "kind": "literal",
       "text": "报告由 deepseek-harness-manager 诊断中心生成",
       "file": "src/diagnose.js",
       "occurrences": 1
     },
     {
-      "line": 193,
+      "line": 207,
       "kind": "literal",
       "text": "本报告已在写盘前自动脱敏(用户名、令牌、邮箱)。是否发送完全由你决定。",
       "file": "src/diagnose.js",

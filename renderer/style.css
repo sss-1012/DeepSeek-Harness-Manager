@@ -1,4 +1,4 @@
-﻿/* DeepSeek Harness 管理器 — 灰白色主题 */
+/* DeepSeek Harness 管理器 — 灰白色主题 */
 /* DeepSeek Harness 管理器 — 浅色 / 深色 双主题(变量驱动,JS 只切 data-theme) */
 :root,
 :root[data-theme='light'] {
@@ -359,6 +359,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, .nav-item:focus
 .compat-item .ci-detail { color: var(--muted); font-size: 11.5px; margin-top: 2px; word-break: break-word; }
 .compat-item.error .ci-icon { color: var(--red); }
 .compat-item.info .ci-icon { color: var(--accent); }
+.compat-item.warn .ci-icon { color: var(--yellow); }
+.tag.warn { color: var(--yellow); border-color: rgba(217,119,6,.4); }
 .compat-summary { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 10px; }
 /* 设置里的分段按钮(主题选择) */
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }

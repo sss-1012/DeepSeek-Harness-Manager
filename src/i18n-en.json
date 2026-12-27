@@ -374,5 +374,18 @@
   "还原 profile 配置": "Restore profile configuration",
   "修复并复验插件解析": "Fix and recheck plugin parsing",
   "全部通过": "All passed",
-  "确认版本": "Confirm version"
+  "确认版本": "Confirm version",
+  "版本要求不满足,启动时会被跳过(可更新插件或在终端放行精确版本)": "Version requirements are not met; it will be skipped at startup (update the plugin or grant an exact-version exemption in a terminal)",
+  "引用了找不到的插件,启动会失败(过期覆盖)": "References a plugin that cannot be found; startup will fail (stale override)",
+  "cordis.patch.yml 解析失败": "cordis.patch.yml failed to parse",
+  "patch 目标条目已不存在(遗留配置,可清理)": "The patch target entry no longer exists (leftover config, can be cleaned up)",
+  "<div>以下过期覆盖/遗留 patch 条目会从 profile 的 <code>cordis.patch.yml</code> 移除(会先备份原文件,其余条目与注释排版保留):</div>": "<div>The following stale overrides / leftover patch entries will be removed from the profile's <code>cordis.patch.yml</code> (the original file is backed up first; other entries, comments and layout are preserved):</div>",
+  "<div class=\"muted\">其余断链联接会自动重建;仅存在于 profile 内的健康插件不会被改动;被版本闸门跳过的插件不会被强行放行。</div>": "<div class=\"muted\">Remaining dangling junctions will be rebuilt; healthy profile-only plugins are left untouched; plugins skipped by the version gate are not force-enabled.</div>",
+  "顶层不是数组": "top level is not an array",
+  "无法安全定位顶层条目(文件不是块状列表)": "Cannot safely locate top-level entries (the file is not a block-style list)",
+  "已移除过期覆盖条目(原文件已备份),重启该 profile 后生效": "Removed the stale override entry (original file backed up); takes effect after restarting this profile",
+  "改写后条目仍在": "The entry is still present after rewriting",
+  "共享存储已是 v{0}，桌面端 {1} 低于最低要求 {2}，会以 version-mismatch 拒绝加载工作区/会话；请将官方桌面端更新到 ≥ {2}(当前 CLI 版本 {3})": "Shared storage is v{0}, but desktop app {1} is below the minimum {2} and will refuse to load workspaces/sessions with version-mismatch; update the official desktop app to >= {2} (current CLI version {3})",
+  "官方桌面端 {0} 落后于 dsh CLI {1}；若 CLI 已升级共享存储，旧桌面端会拒绝读取。建议把桌面端一并更新到 {1}。": "The official desktop app {0} is older than dsh CLI {1}; if the CLI has upgraded the shared storage, the old desktop app will refuse to read it. Update the desktop app to {1} as well.",
+  "桌面端/共享存储": "Desktop app / shared storage"
 }
